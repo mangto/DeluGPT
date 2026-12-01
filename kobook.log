@@ -1,0 +1,82 @@
+kdc 000: books +6M tok (2308 docs), paragraphs +15M tok (190156 docs, 74888 dup skipped) | totals kobook_books 0.006B, kobook 0.015B, kobook_lit_books 0.000B, kobook_lit 0.000B | 17s
+kdc 010: books +3M tok (963 docs), paragraphs +2M tok (27957 docs, 28125 dup skipped) | totals kobook_books 0.009B, kobook 0.018B, kobook_lit_books 0.000B, kobook_lit 0.000B | 22s
+kdc 020: books +4M tok (1531 docs), paragraphs +12M tok (145279 docs, 45305 dup skipped) | totals kobook_books 0.013B, kobook 0.030B, kobook_lit_books 0.000B, kobook_lit 0.000B | 34s
+kdc 030: books +0M tok (79 docs), paragraphs +3M tok (34333 docs, 4568 dup skipped) | totals kobook_books 0.013B, kobook 0.033B, kobook_lit_books 0.000B, kobook_lit 0.000B | 37s
+kdc 040: books +4M tok (1273 docs), paragraphs +1M tok (15357 docs, 45471 dup skipped) | totals kobook_books 0.017B, kobook 0.034B, kobook_lit_books 0.000B, kobook_lit 0.000B | 41s
+kdc 050: books +0M tok (28 docs), paragraphs +0M tok (3 docs, 823 dup skipped) | totals kobook_books 0.017B, kobook 0.034B, kobook_lit_books 0.000B, kobook_lit 0.000B | 41s
+kdc 060: books +0M tok (0 docs), paragraphs +0M tok (547 docs, 0 dup skipped) | totals kobook_books 0.017B, kobook 0.035B, kobook_lit_books 0.000B, kobook_lit 0.000B | 41s
+kdc 070: books +5M tok (1739 docs), paragraphs +7M tok (65259 docs, 45327 dup skipped) | totals kobook_books 0.021B, kobook 0.041B, kobook_lit_books 0.000B, kobook_lit 0.000B | 50s
+kdc 080: books +0M tok (1 docs), paragraphs +4M tok (47589 docs, 545 dup skipped) | totals kobook_books 0.021B, kobook 0.045B, kobook_lit_books 0.000B, kobook_lit 0.000B | 52s
+kdc 100: books +3M tok (1158 docs), paragraphs +9M tok (90037 docs, 32006 dup skipped) | totals kobook_books 0.024B, kobook 0.053B, kobook_lit_books 0.000B, kobook_lit 0.000B | 61s
+kdc 110: books +0M tok (72 docs), paragraphs +2M tok (20179 docs, 1504 dup skipped) | totals kobook_books 0.025B, kobook 0.056B, kobook_lit_books 0.000B, kobook_lit 0.000B | 62s
+kdc 120: books +2M tok (592 docs), paragraphs +0M tok (31 docs, 14151 dup skipped) | totals kobook_books 0.026B, kobook 0.056B, kobook_lit_books 0.000B, kobook_lit 0.000B | 64s
+kdc 130: books +1M tok (260 docs), paragraphs +0M tok (4359 docs, 4647 dup skipped) | totals kobook_books 0.027B, kobook 0.056B, kobook_lit_books 0.000B, kobook_lit 0.000B | 65s
+kdc 140: books +2M tok (636 docs), paragraphs +7M tok (66746 docs, 20859 dup skipped) | totals kobook_books 0.029B, kobook 0.063B, kobook_lit_books 0.000B, kobook_lit 0.000B | 71s
+kdc 150: books +9M tok (2934 docs), paragraphs +18M tok (171798 docs, 91150 dup skipped) | totals kobook_books 0.038B, kobook 0.081B, kobook_lit_books 0.000B, kobook_lit 0.000B | 90s
+kdc 160: books +10M tok (3614 docs), paragraphs +17M tok (153925 docs, 82456 dup skipped) | totals kobook_books 0.048B, kobook 0.098B, kobook_lit_books 0.000B, kobook_lit 0.000B | 112s
+kdc 170: books +0M tok (22 docs), paragraphs +1M tok (11249 docs, 1013 dup skipped) | totals kobook_books 0.048B, kobook 0.099B, kobook_lit_books 0.000B, kobook_lit 0.000B | 113s
+kdc 180: books +16M tok (5715 docs), paragraphs +68M tok (853765 docs, 209626 dup skipped) | totals kobook_books 0.064B, kobook 0.167B, kobook_lit_books 0.000B, kobook_lit 0.000B | 182s
+kdc 190: books +6M tok (2031 docs), paragraphs +35M tok (495055 docs, 75837 dup skipped) | totals kobook_books 0.070B, kobook 0.202B, kobook_lit_books 0.000B, kobook_lit 0.000B | 218s
+kdc 200: books +2M tok (494 docs), paragraphs +2M tok (19542 docs, 16638 dup skipped) | totals kobook_books 0.071B, kobook 0.204B, kobook_lit_books 0.000B, kobook_lit 0.000B | 221s
+kdc 320: books +16M tok (5842 docs), paragraphs +262M tok (3269753 docs, 230183 dup skipped) | totals kobook_books 0.087B, kobook 0.466B, kobook_lit_books 0.000B, kobook_lit 0.000B | 418s
+kdc 360: books +9M tok (3317 docs), paragraphs +39M tok (380352 docs, 317572 dup skipped) | totals kobook_books 0.096B, kobook 0.505B, kobook_lit_books 0.000B, kobook_lit 0.000B | 460s
+kdc 370: books +9M tok (3232 docs), paragraphs +31M tok (377168 docs, 99099 dup skipped) | totals kobook_books 0.105B, kobook 0.536B, kobook_lit_books 0.000B, kobook_lit 0.000B | 492s
+kdc 380: books +4M tok (1322 docs), paragraphs +9M tok (99283 docs, 38008 dup skipped) | totals kobook_books 0.109B, kobook 0.545B, kobook_lit_books 0.000B, kobook_lit 0.000B | 503s
+kdc 390: books +3M tok (946 docs), paragraphs +7M tok (61791 docs, 25037 dup skipped) | totals kobook_books 0.112B, kobook 0.552B, kobook_lit_books 0.000B, kobook_lit 0.000B | 511s
+kdc 400: books +2M tok (906 docs), paragraphs +11M tok (110757 docs, 29841 dup skipped) | totals kobook_books 0.114B, kobook 0.562B, kobook_lit_books 0.000B, kobook_lit 0.000B | 523s
+kdc 410: books +1M tok (507 docs), paragraphs +4M tok (48298 docs, 15429 dup skipped) | totals kobook_books 0.115B, kobook 0.566B, kobook_lit_books 0.000B, kobook_lit 0.000B | 528s
+kdc 420: books +1M tok (527 docs), paragraphs +6M tok (66461 docs, 19200 dup skipped) | totals kobook_books 0.117B, kobook 0.573B, kobook_lit_books 0.000B, kobook_lit 0.000B | 534s
+kdc 430: books +0M tok (164 docs), paragraphs +1M tok (13809 docs, 5164 dup skipped) | totals kobook_books 0.117B, kobook 0.574B, kobook_lit_books 0.000B, kobook_lit 0.000B | 536s
+kdc 440: books +1M tok (337 docs), paragraphs +4M tok (40834 docs, 10140 dup skipped) | totals kobook_books 0.118B, kobook 0.578B, kobook_lit_books 0.000B, kobook_lit 0.000B | 540s
+kdc 450: books +1M tok (199 docs), paragraphs +3M tok (24344 docs, 5736 dup skipped) | totals kobook_books 0.119B, kobook 0.581B, kobook_lit_books 0.000B, kobook_lit 0.000B | 543s
+kdc 470: books +3M tok (1280 docs), paragraphs +7M tok (65816 docs, 30722 dup skipped) | totals kobook_books 0.122B, kobook 0.588B, kobook_lit_books 0.000B, kobook_lit 0.000B | 553s
+kdc 480: books +0M tok (157 docs), paragraphs +2M tok (16354 docs, 4945 dup skipped) | totals kobook_books 0.123B, kobook 0.590B, kobook_lit_books 0.000B, kobook_lit 0.000B | 555s
+kdc 490: books +1M tok (374 docs), paragraphs +3M tok (26643 docs, 8674 dup skipped) | totals kobook_books 0.124B, kobook 0.593B, kobook_lit_books 0.000B, kobook_lit 0.000B | 559s
+kdc 500: books +0M tok (58 docs), paragraphs +2M tok (22857 docs, 1770 dup skipped) | totals kobook_books 0.124B, kobook 0.595B, kobook_lit_books 0.000B, kobook_lit 0.000B | 561s
+kdc 510: books +9M tok (3276 docs), paragraphs +34M tok (382548 docs, 93989 dup skipped) | totals kobook_books 0.133B, kobook 0.629B, kobook_lit_books 0.000B, kobook_lit 0.000B | 597s
+kdc 520: books +2M tok (632 docs), paragraphs +5M tok (60916 docs, 18410 dup skipped) | totals kobook_books 0.134B, kobook 0.634B, kobook_lit_books 0.000B, kobook_lit 0.000B | 602s
+kdc 530: books +2M tok (825 docs), paragraphs +5M tok (55497 docs, 27478 dup skipped) | totals kobook_books 0.137B, kobook 0.639B, kobook_lit_books 0.000B, kobook_lit 0.000B | 608s
+kdc 540: books +1M tok (309 docs), paragraphs +2M tok (22545 docs, 8628 dup skipped) | totals kobook_books 0.138B, kobook 0.641B, kobook_lit_books 0.000B, kobook_lit 0.000B | 610s
+kdc 550: books +2M tok (604 docs), paragraphs +3M tok (38253 docs, 20392 dup skipped) | totals kobook_books 0.139B, kobook 0.645B, kobook_lit_books 0.000B, kobook_lit 0.000B | 613s
+kdc 560: books +1M tok (397 docs), paragraphs +2M tok (18493 docs, 11123 dup skipped) | totals kobook_books 0.140B, kobook 0.646B, kobook_lit_books 0.000B, kobook_lit 0.000B | 616s
+kdc 570: books +1M tok (345 docs), paragraphs +2M tok (29140 docs, 14050 dup skipped) | totals kobook_books 0.141B, kobook 0.649B, kobook_lit_books 0.000B, kobook_lit 0.000B | 618s
+kdc 580: books +0M tok (63 docs), paragraphs +1M tok (6996 docs, 1038 dup skipped) | totals kobook_books 0.142B, kobook 0.649B, kobook_lit_books 0.000B, kobook_lit 0.000B | 618s
+kdc 590: books +2M tok (886 docs), paragraphs +37M tok (504407 docs, 34271 dup skipped) | totals kobook_books 0.144B, kobook 0.687B, kobook_lit_books 0.000B, kobook_lit 0.000B | 645s
+kdc 600: books +4M tok (1469 docs), paragraphs +8M tok (75218 docs, 39921 dup skipped) | totals kobook_books 0.148B, kobook 0.694B, kobook_lit_books 0.000B, kobook_lit 0.000B | 655s
+kdc 610: books +0M tok (29 docs), paragraphs +3M tok (26191 docs, 2029 dup skipped) | totals kobook_books 0.148B, kobook 0.697B, kobook_lit_books 0.000B, kobook_lit 0.000B | 656s
+kdc 620: books +0M tok (0 docs), paragraphs +0M tok (2009 docs, 0 dup skipped) | totals kobook_books 0.148B, kobook 0.697B, kobook_lit_books 0.000B, kobook_lit 0.000B | 657s
+kdc 630: books +0M tok (114 docs), paragraphs +1M tok (6767 docs, 3240 dup skipped) | totals kobook_books 0.149B, kobook 0.698B, kobook_lit_books 0.000B, kobook_lit 0.000B | 657s
+kdc 640: books +0M tok (37 docs), paragraphs +0M tok (3772 docs, 1340 dup skipped) | totals kobook_books 0.149B, kobook 0.698B, kobook_lit_books 0.000B, kobook_lit 0.000B | 657s
+kdc 650: books +2M tok (530 docs), paragraphs +9M tok (97783 docs, 19842 dup skipped) | totals kobook_books 0.150B, kobook 0.708B, kobook_lit_books 0.000B, kobook_lit 0.000B | 664s
+kdc 660: books +0M tok (159 docs), paragraphs +2M tok (20843 docs, 5921 dup skipped) | totals kobook_books 0.151B, kobook 0.709B, kobook_lit_books 0.000B, kobook_lit 0.000B | 666s
+kdc 670: books +4M tok (1347 docs), paragraphs +10M tok (95615 docs, 35566 dup skipped) | totals kobook_books 0.155B, kobook 0.719B, kobook_lit_books 0.000B, kobook_lit 0.000B | 677s
+kdc 680: books +4M tok (1254 docs), paragraphs +10M tok (97265 docs, 32575 dup skipped) | totals kobook_books 0.158B, kobook 0.729B, kobook_lit_books 0.000B, kobook_lit 0.000B | 687s
+kdc 690: books +2M tok (774 docs), paragraphs +11M tok (132232 docs, 24377 dup skipped) | totals kobook_books 0.160B, kobook 0.740B, kobook_lit_books 0.000B, kobook_lit 0.000B | 696s
+kdc 700: books +3M tok (913 docs), paragraphs +3M tok (27115 docs, 23809 dup skipped) | totals kobook_books 0.163B, kobook 0.743B, kobook_lit_books 0.000B, kobook_lit 0.000B | 701s
+kdc 710: books +3M tok (1059 docs), paragraphs +12M tok (105637 docs, 154778 dup skipped) | totals kobook_books 0.166B, kobook 0.755B, kobook_lit_books 0.000B, kobook_lit 0.000B | 716s
+kdc 730: books +0M tok (10 docs), paragraphs +0M tok (4 docs, 516 dup skipped) | totals kobook_books 0.166B, kobook 0.755B, kobook_lit_books 0.000B, kobook_lit 0.000B | 716s
+kdc 740: books +0M tok (103 docs), paragraphs +0M tok (9 docs, 3653 dup skipped) | totals kobook_books 0.167B, kobook 0.755B, kobook_lit_books 0.000B, kobook_lit 0.000B | 716s
+kdc 900: books +7M tok (2321 docs), paragraphs +17M tok (168106 docs, 63161 dup skipped) | totals kobook_books 0.174B, kobook 0.772B, kobook_lit_books 0.000B, kobook_lit 0.000B | 735s
+kdc 910: books +25M tok (7710 docs), paragraphs +77M tok (715328 docs, 386954 dup skipped) | totals kobook_books 0.199B, kobook 0.849B, kobook_lit_books 0.000B, kobook_lit 0.000B | 813s
+kdc 920: books +6M tok (2247 docs), paragraphs +11M tok (94504 docs, 52018 dup skipped) | totals kobook_books 0.206B, kobook 0.860B, kobook_lit_books 0.000B, kobook_lit 0.000B | 828s
+kdc 930: books +0M tok (0 docs), paragraphs +1M tok (5340 docs, 2 dup skipped) | totals kobook_books 0.206B, kobook 0.861B, kobook_lit_books 0.000B, kobook_lit 0.000B | 829s
+kdc 940: books +1M tok (205 docs), paragraphs +4M tok (39414 docs, 4799 dup skipped) | totals kobook_books 0.206B, kobook 0.865B, kobook_lit_books 0.000B, kobook_lit 0.000B | 832s
+kdc 950: books +0M tok (54 docs), paragraphs +0M tok (3120 docs, 2031 dup skipped) | totals kobook_books 0.206B, kobook 0.865B, kobook_lit_books 0.000B, kobook_lit 0.000B | 832s
+kdc 960: books +0M tok (11 docs), paragraphs +0M tok (1 docs, 240 dup skipped) | totals kobook_books 0.206B, kobook 0.865B, kobook_lit_books 0.000B, kobook_lit 0.000B | 832s
+kdc 980: books +4M tok (1523 docs), paragraphs +22M tok (224395 docs, 71261 dup skipped) | totals kobook_books 0.211B, kobook 0.887B, kobook_lit_books 0.000B, kobook_lit 0.000B | 851s
+kdc 990: books +4M tok (1412 docs), paragraphs +10M tok (98313 docs, 48820 dup skipped) | totals kobook_books 0.215B, kobook 0.897B, kobook_lit_books 0.000B, kobook_lit 0.000B | 861s
+kdc 800 (lit): books +11M tok (3812 docs), paragraphs +30M tok (386748 docs, 122087 dup skipped) | totals kobook_books 0.215B, kobook 0.897B, kobook_lit_books 0.011B, kobook_lit 0.030B | 894s
+kdc 820 (lit): books +5M tok (1447 docs), paragraphs +0M tok (312 docs, 46063 dup skipped) | totals kobook_books 0.215B, kobook 0.897B, kobook_lit_books 0.016B, kobook_lit 0.030B | 899s
+kdc 830 (lit): books +6M tok (1896 docs), paragraphs +0M tok (805 docs, 72252 dup skipped) | totals kobook_books 0.215B, kobook 0.897B, kobook_lit_books 0.021B, kobook_lit 0.030B | 906s
+kdc 840 (lit): books +12M tok (4146 docs), paragraphs +0M tok (1271 docs, 122922 dup skipped) | totals kobook_books 0.215B, kobook 0.897B, kobook_lit_books 0.033B, kobook_lit 0.030B | 921s
+kdc 850 (lit): books +5M tok (1819 docs), paragraphs +0M tok (451 docs, 47936 dup skipped) | totals kobook_books 0.215B, kobook 0.897B, kobook_lit_books 0.038B, kobook_lit 0.030B | 928s
+kdc 860 (lit): books +3M tok (1209 docs), paragraphs +0M tok (247 docs, 29777 dup skipped) | totals kobook_books 0.215B, kobook 0.897B, kobook_lit_books 0.041B, kobook_lit 0.030B | 932s
+kdc 870 (lit): books +0M tok (78 docs), paragraphs +0M tok (62 docs, 2275 dup skipped) | totals kobook_books 0.215B, kobook 0.897B, kobook_lit_books 0.042B, kobook_lit 0.030B | 932s
+kdc 880 (lit): books +0M tok (77 docs), paragraphs +0M tok (9 docs, 2183 dup skipped) | totals kobook_books 0.215B, kobook 0.897B, kobook_lit_books 0.042B, kobook_lit 0.030B | 933s
+kdc 890 (lit): books +3M tok (995 docs), paragraphs +0M tok (468 docs, 28976 dup skipped) | totals kobook_books 0.215B, kobook 0.897B, kobook_lit_books 0.045B, kobook_lit 0.030B | 937s
+kdc 810 (lit): books +215M tok (73483 docs), paragraphs +420M tok (7828000 docs, 2655997 dup skipped) | totals kobook_books 0.215B, kobook 0.897B, kobook_lit_books 0.260B, kobook_lit 0.450B | 1541s
+done: {'kobook_books': {'tokens': 214724793, 'docs': 75236, 'heldout_docs': 1000}, 'kobook': {'tokens': 897267194, 'docs': 10195462, 'heldout_docs': 2000}, 'kobook_lit_books': {'tokens': 260032733, 'docs': 88962, 'heldout_docs': 1000}, 'kobook_lit': {'tokens': 450036150, 'docs': 8218373, 'heldout_docs': 2000}}
+kobook exit 0
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[enwiki] file 1/41: +187M tok (total 0.19B / 0.45B) dl 40s, all 115s
+[enwiki] file 2/41: +169M tok (total 0.36B / 0.45B) dl 34s, all 95s

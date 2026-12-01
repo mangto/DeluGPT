@@ -1,0 +1,5 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[enwiki] file 3/41: +98M tok (total 0.45B / 0.45B) dl 32s, all 67s
+[cosmo] file 3/104: +297M tok (total 0.30B / 0.35B) dl 109s, all 347s
+[cosmo] file 4/104: +55M tok (total 0.35B / 0.35B) dl 0s, all 41s
+extra exit 0

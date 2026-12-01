@@ -1,0 +1,25 @@
+{
+  "_comment": "Context extension 2048 -> 4096 (pretrain.py --mix data_mix_long.json, see finetune.ps1). 55% long documents (>= 2500 tokens, data/tokens_long, made by prepare_long.py) so the longer window is actually used, 45% the usual mix so short-text quality and arithmetic are kept.",
+  "seed": 4096,
+  "sources": {
+    "long_ko":      ["data/tokens_long/train_long_ko_*.bin"],
+    "long_en":      ["data/tokens_long/train_long_en_*.bin"],
+    "long_kowiki":  ["data/tokens_long/train_long_kowiki_*.bin"],
+    "long_enwiki":  ["data/tokens_long/train_long_enwiki_*.bin"],
+    "long_math":    ["data/tokens_long/train_long_math_*.bin"],
+    "kobook_books": ["data/tokens_extra/train_kobook_books_*.bin"],
+    "ko":           ["data/tokens/train_ko_*.bin"],
+    "en":           ["data/tokens/train_en_*.bin"],
+    "kowiki":       ["data/tokens/train_kowiki_*.bin"],
+    "cosmo":        ["data/tokens/train_cosmo_*.bin", "data/tokens_extra/train_cosmo_*.bin"],
+    "math":         ["data/tokens/train_math_*.bin"],
+    "arith":        ["data/tokens/train_arith_*.bin"],
+    "kobook":       ["data/tokens_extra/train_kobook_[0-9]*.bin"]
+  },
+  "heldout": "data/tokens_long/heldout_long_*.bin",
+  "phases": [
+    {"start_step": 0, "weights": {
+      "long_ko": 0.20, "long_en": 0.12, "long_kowiki": 0.06, "long_enwiki": 0.07, "long_math": 0.05, "kobook_books": 0.05,
+      "ko": 0.10, "en": 0.10, "kowiki": 0.04, "cosmo": 0.07, "math": 0.04, "arith": 0.03, "kobook": 0.07}}
+  ]
+}

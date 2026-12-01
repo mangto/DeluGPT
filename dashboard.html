@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학습 대시보드</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f4f4f2;
+  --surface-1: #fcfcfb;
+  --border: #e3e2de;
+  --grid: #ecebe7;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #7a7974;
+  --series-1: #2a78d6;
+  --series-1-faint: rgba(42, 120, 214, 0.22);
+  --series-2: #eb6834;
+  --good: #0ca30c;
+  --warning: #fab219;
+  --critical: #d03b3b;
+  --track: #e8e7e3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #121211;
+    --surface-1: #1a1a19;
+    --border: #2e2e2c;
+    --grid: #262624;
+    --text-primary: #f0efec;
+    --text-secondary: #c3c2b7;
+    --text-muted: #8f8e86;
+    --series-1: #3987e5;
+    --series-1-faint: rgba(57, 135, 229, 0.25);
+    --series-2: #d95926;
+    --track: #2a2a28;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #121211;
+  --surface-1: #1a1a19;
+  --border: #2e2e2c;
+  --grid: #262624;
+  --text-primary: #f0efec;
+  --text-secondary: #c3c2b7;
+  --text-muted: #8f8e86;
+  --series-1: #3987e5;
+  --series-1-faint: rgba(57, 135, 229, 0.25);
+  --series-2: #d95926;
+  --track: #2a2a28;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--page); color: var(--text-primary);
+  font: 14px/1.5 "Pretendard", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+}
+main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 48px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 16px; }
+h1 { font-size: 20px; margin: 0; font-weight: 700; }
+h2 { font-size: 15px; margin: 0 0 2px; font-weight: 650; }
+.sub { color: var(--text-secondary); font-size: 12.5px; }
+.muted { color: var(--text-muted); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px;
+  border: 1px solid var(--border); background: var(--surface-1); font-size: 12.5px; font-weight: 600; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+.spacer { flex: 1; }
+button, select, input, textarea {
+  font: inherit; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px;
+}
+button { cursor: pointer; }
+button:hover { border-color: var(--text-muted); }
+button.primary { background: var(--series-1); border-color: var(--series-1); color: #fff; font-weight: 600; }
+button:disabled { opacity: .55; cursor: default; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.tile, .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; }
+.tile { padding: 12px 14px; min-width: 0; }
+.tile .label { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+.tile .big { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; margin: 2px 0 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tile .big small { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.tile .sub { line-height: 1.45; }
+.bar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; margin: 6px 0 4px; }
+.bar > div { height: 100%; background: var(--series-1); border-radius: 3px; }
+.down { color: var(--good); font-weight: 600; }
+.up { color: var(--critical); font-weight: 600; }
+.warn-text { color: var(--critical); font-weight: 600; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 0 0 10px; }
+.controls label { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); }
+.seg button { border: 0; border-radius: 0; padding: 4px 10px; background: transparent; color: var(--text-secondary); }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button.on { background: var(--series-1); color: #fff; font-weight: 600; }
+input[type=range] { width: 110px; padding: 0; accent-color: var(--series-1); }
+
+.card { padding: 14px 16px 12px; margin-bottom: 12px; min-width: 0; }
+.card-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--text-secondary); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.sw.dot { width: 9px; height: 9px; border-radius: 50%; }
+.sw.dash { background: none !important; border-top: 2px dashed var(--text-muted); height: 0; }
+.chart { position: relative; height: 340px; }
+.chart.small { height: 220px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } .chart { height: 280px; } }
+
+.samples { display: grid; gap: 8px; }
+.sample { padding: 8px 10px; border-radius: 8px; background: var(--page); border: 1px solid var(--border);
+  white-space: pre-wrap; word-break: break-word; font-size: 13.5px; }
+.sample b { color: var(--series-1); }
+.prompt-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.prompt-row label { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--text-secondary); }
+.prompt-row input[type=number] { width: 74px; }
+textarea { width: 100%; min-height: 64px; resize: vertical; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+th, td { text-align: right; padding: 5px 10px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text-secondary); font-weight: 600; }
+details summary { cursor: pointer; font-weight: 650; }
+.table-wrap { max-height: 320px; overflow: auto; margin-top: 8px; }
+.err { color: var(--critical); }
+.cursor { color: var(--series-1); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.sample .meta { margin-top: 4px; font-size: 12px; }
+.sample .meta:empty { display: none; }
+.chatlog { display: flex; flex-direction: column; gap: 8px; max-height: 520px; overflow-y: auto; padding: 4px 0; }
+.msg { max-width: 85%; padding: 8px 12px; border-radius: 12px; white-space: pre-wrap; word-break: break-word; font-size: 14px; line-height: 1.55; }
+.msg.user { align-self: flex-end; background: var(--series-1); color: #fff; border-bottom-right-radius: 4px; }
+.msg.assistant { align-self: flex-start; background: var(--page); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.msg .tool { color: var(--series-1); font-weight: 650; border-bottom: 1px dotted var(--series-1); cursor: help; }
+.msg .meta { margin-top: 4px; font-size: 11.5px; color: var(--text-muted); }
+.chat-input { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; }
+.chat-input textarea { min-height: 44px; flex: 1; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>학습 대시보드</h1>
+    <span class="chip" id="status"><span class="dot"></span><span>불러오는 중…</span></span>
+    <span class="spacer"></span>
+    <span class="sub" id="updated"></span>
+    <button id="refresh" title="지금 새로고침">새로고침</button>
+    <button id="theme" title="밝게/어둡게">테마</button>
+  </header>
+
+  <section class="tiles" id="tiles"></section>
+
+  <div class="controls">
+    <label>가로축
+      <span class="seg" id="xmode">
+        <button data-v="step" class="on">스텝</button><button data-v="tokens">토큰</button><button data-v="hours">경과 시간</button>
+      </span>
+    </label>
+    <label>범위
+      <span class="seg" id="range">
+        <button data-v="0" class="on">전체</button><button data-v="5000">최근 5000</button><button data-v="1000">최근 1000</button><button data-v="250">최근 250</button>
+      </span>
+    </label>
+    <label>평활 <input type="range" id="smooth" min="0" max="0.99" step="0.01" value="0.9"><span id="smoothv">0.90</span></label>
+    <label><input type="checkbox" id="logy"> 로그 축</label>
+    <label><input type="checkbox" id="early"> 초반 급하강 포함</label>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>손실</h2>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--series-1-faint);height:6px"></i>학습 손실 (스텝별)</span>
+        <span><i class="sw" style="background:var(--series-1)"></i>학습 손실 (평활)</span>
+        <span><i class="sw dot" style="background:var(--series-2)"></i>검증 손실</span>
+      </div>
+      <span class="spacer"></span>
+      <span class="sub">낮을수록 좋음 · 점선: 재시작 / 학습률 감소 시작</span>
+    </div>
+    <div class="chart"><canvas id="lossChart" aria-label="학습 손실과 검증 손실 그래프"></canvas></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <div class="card-head">
+        <h2>학습률 배율</h2>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--series-1)"></i>실제</span>
+          <span><i class="sw dash"></i>계획 (WSD)</span>
+        </div>
+      </div>
+      <div class="chart small"><canvas id="lrChart" aria-label="학습률 그래프"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="card-head">
+        <h2>처리 속도 (tok/s)</h2>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--series-1)"></i>속도</span>
+          <span><i class="sw dash"></i>경고 기준 (최고의 60%)</span>
+        </div>
+      </div>
+      <div class="chart small"><canvas id="tpsChart" aria-label="처리 속도 그래프"></canvas></div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <div class="card-head">
+        <h2>학습 중 생성 샘플</h2>
+        <span class="spacer"></span>
+        <select id="sampleStep" aria-label="샘플 스텝 선택"></select>
+      </div>
+      <div class="sub" style="margin-bottom:8px">1000스텝마다 학습 스크립트가 같은 프롬프트 4개로 48토큰씩 생성한 결과입니다 (temperature 0.8).</div>
+      <div class="samples" id="samples"></div>
+    </section>
+    <section class="card">
+      <div class="card-head">
+        <h2>직접 물어보기</h2>
+        <span class="sub" id="genInfo">가장 최근 저장된 모델로 이어 씁니다</span>
+      </div>
+      <textarea id="prompt" placeholder="예: 대한민국의 수도는">대한민국의 수도는</textarea>
+      <div class="prompt-row">
+        <label>토큰 <input type="number" id="gTokens" value="80" min="1" max="400"></label>
+        <label>temperature <input type="number" id="gTemp" value="0.5" min="0" max="2" step="0.1"></label>
+        <label>개수 <select id="gN"><option>1</option><option selected>3</option><option>4</option></select></label>
+        <label title="최근에 나온 단어의 점수를 깎습니다. 1이면 끔">반복 벌점 <input type="number" id="gRep" value="1.2" min="1" max="2" step="0.05"></label>
+        <label title="같은 n토큰 묶음이 두 번 나오지 못하게 합니다. 0이면 끔">n-gram 금지 <select id="gNg"><option value="0">끔</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select></label>
+        <label title="확률 상위 몇 %만 남길지. 1이면 끔">top-p <input type="number" id="gTopP" value="0.95" min="0.05" max="1" step="0.05"></label>
+        <span class="seg" id="gDev" title="생성에 쓸 장치">
+          <button data-v="cpu" class="on">CPU</button><button data-v="cuda">GPU</button>
+        </span>
+        <span class="spacer"></span>
+        <button class="primary" id="genBtn">생성</button>
+      </div>
+      <div class="warn-text" id="gpuWarn" style="display:none;margin-bottom:6px;font-size:12.5px">⚠ 학습이 GPU를 쓰는 중입니다. GPU 모드는 VRAM이 넘쳐 학습이 크게 느려질 수 있으니 학습을 멈췄을 때만 쓰세요.</div>
+      <div class="sub" style="margin-bottom:8px">글자가 생성되는 대로 바로 보입니다. CPU는 학습 중에도 안전하고, GPU는 훨씬 빠르지만 학습을 안 할 때만 쓰세요. 프롬프트 끝에 공백을 넣지 마세요. 첫 실행은 모델을 읽느라 10~20초 더 걸립니다. Ctrl+Enter로도 실행됩니다. 반복 벌점과 n-gram 금지는 숫자·공백·문장부호에는 적용되지 않아 계산 결과는 바뀌지 않습니다.</div>
+      <div class="samples" id="genOut"></div>
+    </section>
+  </div>
+
+  <section class="card" id="chatCard">
+    <div class="card-head">
+      <h2>대화하기 (파인튜닝 모델)</h2>
+      <span class="sub" id="chatInfo">ckpt/sft/model.pt</span>
+    </div>
+    <div class="prompt-row">
+      <label>최대 토큰 <input type="number" id="cTokens" value="400" min="16" max="1024" step="16"></label>
+      <label>temperature <input type="number" id="cTemp" value="0.6" min="0" max="2" step="0.1"></label>
+      <label title="최근에 나온 단어의 점수를 깎습니다. 1이면 끔">반복 벌점 <input type="number" id="cRep" value="1.1" min="1" max="2" step="0.05"></label>
+      <label title="확률 상위 몇 %만 남길지. 1이면 끔">top-p <input type="number" id="cTopP" value="0.9" min="0.05" max="1" step="0.05"></label>
+      <label title="모델에게 주는 역할 설명 (선택)">system <input type="text" id="cSys" placeholder="(선택) 예: 짧게 답하세요." style="width:220px"></label>
+      <span class="seg" id="cDev" title="생성에 쓸 장치">
+        <button data-v="cpu">CPU</button><button data-v="cuda">GPU</button>
+      </span>
+      <span class="spacer"></span>
+      <button id="chatReset">새 대화</button>
+    </div>
+    <div class="sub" id="chatHint" style="margin-bottom:6px">Enter로 보내고 Shift+Enter로 줄을 바꿉니다. 파란 밑줄 숫자는 모델이 계산기 도구로 구한 값입니다(마우스를 올리면 식이 보입니다). 대화가 길어지면 오래된 내용부터 잊습니다(2048토큰).</div>
+    <div class="chatlog" id="chatLog"></div>
+    <div class="chat-input">
+      <textarea id="chatIn" placeholder="메시지를 입력하세요"></textarea>
+      <button class="primary" id="chatSend">보내기</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>검증 손실 기록 (표)</summary>
+      <div class="table-wrap"><table id="valTable"></table></div>
+    </details>
+  </section>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = (n, d = 0) => n == null || isNaN(n) ? "–" : n.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const state = { x: "step", range: 0, smooth: 0.9, logy: false, early: false, dev: "cpu", cdev: "cpu" };
+let trainingRunning = false;
+let D = null, charts = {}, sampleSel = null;
+
+try { const t = localStorage.getItem("dash-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+try { Object.assign(state, JSON.parse(localStorage.getItem("dash-state") || "{}")); } catch (e) {}
+
+function dur(sec) {
+  if (sec == null || !isFinite(sec)) return "–";
+  const m = Math.round(sec / 60), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+  if (d) return `${d}일 ${h}시간`;
+  if (h) return `${h}시간 ${mm}분`;
+  return `${mm}분`;
+}
+function when(ts) {
+  return new Date(ts * 1000).toLocaleString("ko-KR", { month: "long", day: "numeric", weekday: "short", hour: "numeric", minute: "2-digit" });
+}
+function median(a) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; }
+function ema(arr, a) {  // debiased EMA, like TensorBoard's smoothing
+  const out = new Array(arr.length); let m = 0, w = 0;
+  for (let i = 0; i < arr.length; i++) { m = a * m + (1 - a) * arr[i]; w = a * w + (1 - a); out[i] = m / w; }
+  return out;
+}
+
+// ---------------------------------------------------------------- derived numbers
+function derive() {
+  const n = D.step.length, last = n - 1;
+  const dts = [];
+  for (let i = Math.max(1, n - 120); i < n; i++) {
+    const dt = D.time[i] - D.time[i - 1];
+    if (D.step[i] === D.step[i - 1] + 1 && dt < 120) dts.push(dt);
+  }
+  const dt = median(dts);
+  const curStep = n ? D.step[last] : 0;
+  const wdStart = Math.floor(D.total_steps * (1 - D.warmdown_frac));
+  const idle = n ? D.now - D.time[last] : null;
+  const running = n && idle < Math.max(180, 6 * (dt || 20));
+  let best = 0; for (let i = Math.min(4, n); i < n; i++) best = Math.max(best, D.tps[i]);
+  return { n, last, dt, curStep, wdStart, idle, running, best, t0: n ? D.time[0] : 0 };
+}
+function plannedLr(s) {
+  if (s < D.warmup_steps) return (s + 1) / D.warmup_steps;
+  const w = Math.floor(D.total_steps * (1 - D.warmdown_frac));
+  if (s < w) return 1;
+  return 1 - (s - w) / Math.max(1, D.total_steps - w) * (1 - D.final_lr_frac);
+}
+
+// ---------------------------------------------------------------- tiles
+function renderTiles(X) {
+  const { curStep, dt, wdStart, idle, running } = X;
+  const B = D.total_batch, T = D.total_steps;
+  const pct = curStep / T * 100;
+  const remain = dt ? (T - curStep) * dt : null;
+  const toWd = wdStart > curStep && dt ? (wdStart - curStep) * dt : null;
+
+  const vl = D.val_loss, nv = vl.length;
+  const vNow = nv ? vl[nv - 1] : null, vPrev = nv > 1 ? vl[nv - 2] : null;
+  const sm = ema(D.loss, 0.95);
+  const smNow = sm.length ? sm[sm.length - 1] : null;
+  const back = D.step.findIndex((s) => s >= curStep - 250);
+  const smPrev = back >= 0 && back < sm.length - 1 ? sm[back] : null;
+  const recentTps = D.tps.slice(-30).filter((_, i, a) => true);
+  const tps = median(recentTps);
+  const g = D.gpu;
+
+  const delta = (a, b, d = 3) => (a == null || b == null) ? "" :
+    `<span class="${a <= b ? "down" : "up"}">${a <= b ? "▼" : "▲"} ${fmt(Math.abs(a - b), d)}</span>`;
+
+  const tiles = [
+    { label: "진행", big: `${fmt(pct, 1)}<small>%</small>`,
+      extra: `<div class="bar"><div style="width:${Math.min(100, pct)}%"></div></div>`,
+      sub: `스텝 ${fmt(curStep)} / ${fmt(T)}<br>본 토큰 ${fmt(curStep * B / 1e9, 2)}B / ${fmt(T * B / 1e9, 2)}B` },
+    { label: "검증 손실", big: vNow == null ? "–" : fmt(vNow, 3),
+      sub: vNow == null ? "250스텝마다 측정" : `직전 측정 대비 ${delta(vNow, vPrev)}<br>퍼플렉시티 ${fmt(Math.exp(vNow), 1)} · 스텝 ${fmt(D.val_step[nv - 1])}` },
+    { label: "학습 손실 (평활)", big: smNow == null ? "–" : fmt(smNow, 3),
+      sub: `250스텝 전 대비 ${delta(smNow, smPrev)}<br>시작 값 ${D.loss.length ? fmt(D.loss[0], 2) : "–"}` },
+    { label: "속도", big: `${fmt(tps)}<small> tok/s</small>`,
+      sub: `${dt ? fmt(dt, 1) + "초/스텝" : "–"} · MFU ${D.mfu == null ? "–" : fmt(D.mfu, 1) + "%"}<br>하루 약 ${tps ? fmt(tps * 86400 / 1e9, 2) : "–"}B 토큰` },
+    { label: "남은 시간", big: running ? dur(remain) : `<small>멈춤</small>`,
+      sub: running ? `예상 완료 ${when(D.now + remain)}<br>학습률 감소 시작 ${toWd == null ? (curStep >= wdStart ? "진행 중" : "–") : "약 " + dur(toWd) + " 후"} (스텝 ${fmt(wdStart)})`
+                   : `계속 학습하면 약 ${dur(remain)}<br>학습률 감소 시작: 스텝 ${fmt(wdStart)}` },
+    { label: "GPU", big: g ? `${fmt(g.temp)}<small>°C</small>` : "–",
+      sub: g ? `${g.temp >= 83 ? '<span class="warn-text">⚠ 온도 높음</span> · ' : ""}사용률 ${fmt(g.util)}% · ${fmt(g.power)}W<br>VRAM ${fmt(g.mem_used / 1024, 1)} / ${fmt(g.mem_total / 1024, 1)}GB · 팬 ${fmt(g.fan)}%`
+             : "nvidia-smi를 읽지 못함" },
+  ];
+  $("#tiles").innerHTML = tiles.map((t) =>
+    `<div class="tile"><div class="label">${t.label}</div><div class="big">${t.big}</div>${t.extra || ""}<div class="sub">${t.sub}</div></div>`).join("");
+
+  const st = $("#status");
+  if (!X.n) st.innerHTML = `<span class="dot"></span><span>기록 없음</span>`;
+  else if (running) st.innerHTML = `<span class="dot" style="background:var(--good)"></span><span>학습 중</span>`;
+  else st.innerHTML = `<span class="dot" style="background:var(--warning)"></span><span>멈춤 · ${dur(idle)}째 기록 없음</span>`;
+}
+
+// ---------------------------------------------------------------- charts
+const markerPlugin = {
+  id: "markers",
+  afterDatasetsDraw(chart, _a, opts) {
+    const { ctx, chartArea: ca, scales: { x } } = chart;
+    ctx.save();
+    for (const m of opts.items || []) {
+      const px = x.getPixelForValue(m.x);
+      if (px < ca.left || px > ca.right) continue;
+      ctx.strokeStyle = css("--text-muted"); ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(px, ca.top); ctx.lineTo(px, ca.bottom); ctx.stroke();
+      if (m.label) {
+        ctx.setLineDash([]); ctx.fillStyle = css("--text-secondary"); ctx.font = "11px Malgun Gothic, sans-serif";
+        const w = ctx.measureText(m.label).width;
+        ctx.fillText(m.label, Math.min(px + 4, ca.right - w - 2), ca.top + 12);
+      }
+    }
+    ctx.restore();
+  },
+};
+const crosshairPlugin = {
+  id: "crosshair",
+  afterDraw(chart) {
+    const a = chart.tooltip && chart.tooltip.getActiveElements();
+    if (!a || !a.length) return;
+    const { ctx, chartArea: ca } = chart, px = a[0].element.x;
+    ctx.save(); ctx.strokeStyle = css("--text-muted"); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px, ca.top); ctx.lineTo(px, ca.bottom); ctx.stroke(); ctx.restore();
+  },
+};
+Chart.register(markerPlugin, crosshairPlugin);
+
+function xOf(X, i) {
+  if (state.x === "tokens") return D.step[i] * D.total_batch / 1e9;
+  if (state.x === "hours") return (D.time[i] - X.t0) / 3600;
+  return D.step[i];
+}
+function xOfStep(X, s, idxByStep) {
+  if (state.x === "tokens") return s * D.total_batch / 1e9;
+  if (state.x === "hours") {
+    const i = idxByStep.get(s);
+    if (i != null) return (D.time[i] - X.t0) / 3600;
+    if (!X.n || !X.dt) return null;
+    return (D.time[X.last] - X.t0 + (s - X.curStep) * X.dt) / 3600;  // projected
+  }
+  return s;
+}
+const xTitle = () => ({ step: "스텝", tokens: "본 토큰 (B)", hours: "경과 시간 (시간)" }[state.x]);
+function fmtX(v) {
+  if (state.x === "tokens") return fmt(v, 2) + "B";
+  if (state.x === "hours") return fmt(v, 1) + "h";
+  return fmt(v);
+}
+
+function baseOptions(yTitle) {
+  const tc = css("--text-secondary"), gc = css("--grid");
+  return {
+    animation: false, responsive: true, maintainAspectRatio: false, parsing: false, normalized: true,
+    interaction: { mode: "nearest", axis: "x", intersect: false },
+    plugins: {
+      legend: { display: false },
+      decimation: { enabled: true, algorithm: "lttb", samples: 1200 },
+      tooltip: {
+        backgroundColor: css("--surface-1"), titleColor: css("--text-primary"), bodyColor: css("--text-secondary"),
+        borderColor: css("--border"), borderWidth: 1, padding: 10, boxPadding: 4, usePointStyle: true,
+        callbacks: {
+          title: (items) => items.length ? `스텝 ${fmt(items[0].raw.s)}` + (state.x !== "step" ? ` · ${fmtX(items[0].raw.x)}` : "") : "",
+        },
+      },
+      markers: { items: [] },
+    },
+    scales: {
+      x: { type: "linear", title: { display: true, text: xTitle(), color: tc }, ticks: { color: tc, callback: fmtX, maxTicksLimit: 8 },
+           grid: { color: gc }, border: { color: css("--border") } },
+      y: { title: { display: !!yTitle, text: yTitle, color: tc }, ticks: { color: tc }, grid: { color: gc }, border: { display: false } },
+    },
+  };
+}
+function upsert(id, cfg) {
+  if (charts[id]) { charts[id].data = cfg.data; charts[id].options = cfg.options; charts[id].update("none"); }
+  else charts[id] = new Chart(document.getElementById(id), cfg);
+}
+
+function renderCharts(X) {
+  const n = X.n;
+  const lo = state.range && n ? D.step[X.last] - state.range : -Infinity;
+  const idx = []; for (let i = 0; i < n; i++) if (D.step[i] > lo) idx.push(i);
+  const idxByStep = new Map(D.step.map((s, i) => [s, i]));
+  const sm = ema(D.loss, state.smooth);
+  const pt = (i, y) => ({ x: xOf(X, i), y, s: D.step[i] });
+
+  const s1 = css("--series-1"), s1f = css("--series-1-faint"), s2 = css("--series-2"), surf = css("--surface-1"), muted = css("--text-muted");
+  const markers = [];
+  for (const r of D.restarts) { const x = xOfStep(X, r, idxByStep); if (x != null) markers.push({ x, label: "재시작" }); }
+  const wx = xOfStep(X, X.wdStart, idxByStep);
+  if (wx != null) markers.push({ x: wx, label: "학습률 감소 시작" });
+
+  // ---- loss
+  const raw = idx.map((i) => pt(i, D.loss[i]));
+  const smooth = idx.map((i) => pt(i, sm[i]));
+  const val = [];
+  D.val_step.forEach((s, k) => { const i = idxByStep.get(s); if (i != null && s > lo) val.push(pt(i, D.val_loss[k])); });
+  const o = baseOptions("");
+  o.plugins.markers.items = markers;
+  o.scales.y.type = state.logy ? "logarithmic" : "linear";
+  if (!state.early && smooth.length > 20) {  // fit y to the curve after the initial plunge
+    const s0 = smooth[0].s, cut = s0 + Math.max(state.range ? 0 : D.warmup_steps, Math.floor((smooth[smooth.length - 1].s - s0) * 0.03));
+    let skip = smooth.findIndex((p) => p.s >= cut); if (skip < 0 || skip > smooth.length - 5) skip = 0;
+    const ys = smooth.slice(skip).map((p) => p.y).concat(val.filter((p) => p.s > (smooth[skip] || {}).s).map((p) => p.y));
+    const mn = Math.min(...ys), mx = Math.max(...ys), pad = (mx - mn) * 0.08 || 0.05;
+    o.scales.y.min = mn - pad; o.scales.y.max = mx + pad;
+  }
+  o.plugins.tooltip.callbacks.label = (c) => ` ${c.dataset.label}: ${fmt(c.raw.y, 4)}` + (c.dataset.label === "검증 손실" ? ` (ppl ${fmt(Math.exp(c.raw.y), 1)})` : "");
+  o.plugins.tooltip.filter = (item) => item.dataset.label !== "학습 손실 (스텝별)" || state.range > 0;
+  upsert("lossChart", {
+    type: "line",
+    data: { datasets: [
+      { label: "학습 손실 (스텝별)", data: raw, borderColor: s1f, borderWidth: 1, pointRadius: 0, order: 3 },
+      { label: "학습 손실 (평활)", data: smooth, borderColor: s1, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, order: 2 },
+      { label: "검증 손실", data: val, borderColor: s2, backgroundColor: s2, borderWidth: 2, pointRadius: 4.5,
+        pointHoverRadius: 6, pointBorderColor: surf, pointBorderWidth: 2, order: 1 },
+    ] },
+    options: o,
+  });
+
+  // ---- learning rate (actual + planned schedule over the whole run)
+  const lr = idx.map((i) => pt(i, D.lr[i]));
+  const planSteps = [0, D.warmup_steps - 1, X.wdStart, D.total_steps];
+  const plan = planSteps.map((s) => ({ x: xOfStep(X, s, idxByStep), y: plannedLr(s), s })).filter((p) => p.x != null);
+  const o2 = baseOptions("");
+  o2.plugins.markers.items = markers.filter((m) => m.label !== "재시작");
+  o2.scales.y.min = 0; o2.scales.y.max = 1.05;
+  o2.plugins.tooltip.callbacks.label = (c) => ` ${c.dataset.label}: ×${fmt(c.raw.y, 3)}`;
+  if (state.range && lr.length) { o2.scales.x.min = lr[0].x; o2.scales.x.max = lr[lr.length - 1].x; }
+  upsert("lrChart", {
+    type: "line",
+    data: { datasets: [
+      { label: "계획", data: plan, borderColor: muted, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0 },
+      { label: "실제", data: lr, borderColor: s1, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4 },
+    ] },
+    options: o2,
+  });
+
+  // ---- throughput
+  const tps = idx.map((i) => pt(i, D.tps[i]));
+  const thr = tps.length ? [{ x: tps[0].x, y: 0.6 * X.best, s: tps[0].s }, { x: tps[tps.length - 1].x, y: 0.6 * X.best, s: tps[tps.length - 1].s }] : [];
+  const o3 = baseOptions("");
+  o3.plugins.markers.items = markers.filter((m) => m.label === "재시작");
+  o3.scales.y.min = 0;
+  o3.scales.y.ticks.callback = (v) => fmt(v / 1000) + "k";
+  o3.plugins.tooltip.callbacks.label = (c) => ` ${c.dataset.label}: ${fmt(c.raw.y)} tok/s`;
+  o3.plugins.tooltip.filter = (item) => item.dataset.label === "속도";
+  upsert("tpsChart", {
+    type: "line",
+    data: { datasets: [
+      { label: "경고 기준", data: thr, borderColor: muted, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0 },
+      { label: "속도", data: tps, borderColor: s1, borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 4 },
+    ] },
+    options: o3,
+  });
+}
+
+// ---------------------------------------------------------------- samples, table
+const PROMPTS = ["대한민국의 수도는", "The meaning of life is", "광합성이란", "347 + 589 ="];
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function withPrompt(text, prompts) {
+  const p = prompts.find((p) => text.startsWith(p));
+  return p ? `<b>${esc(p)}</b>${esc(text.slice(p.length))}` : esc(text);
+}
+function renderSamples() {
+  const steps = Object.keys(D.samples).map(Number).sort((a, b) => b - a);
+  const sel = $("#sampleStep");
+  const keep = sampleSel && steps.includes(sampleSel) ? sampleSel : steps[0];
+  sel.innerHTML = steps.length ? steps.map((s) => `<option value="${s}" ${s === keep ? "selected" : ""}>스텝 ${fmt(s)}</option>`).join("")
+                               : `<option>아직 없음</option>`;
+  sel.disabled = !steps.length;
+  $("#samples").innerHTML = steps.length
+    ? D.samples[keep].map((t) => `<div class="sample">${withPrompt(t, PROMPTS)}</div>`).join("")
+    : `<div class="sub">스텝 1000에 첫 샘플이 생깁니다.</div>`;
+}
+function renderTable() {
+  const rows = D.val_step.map((s, k) => [s, D.val_loss[k]]).reverse();
+  const idxByStep = new Map(D.step.map((s, i) => [s, i]));
+  $("#valTable").innerHTML = `<thead><tr><th>스텝</th><th>본 토큰</th><th>검증 손실</th><th>변화</th><th>퍼플렉시티</th><th>시각</th></tr></thead><tbody>` +
+    rows.map(([s, v], k) => {
+      const prev = rows[k + 1] ? rows[k + 1][1] : null, i = idxByStep.get(s);
+      const d = prev == null ? "" : `<span class="${v <= prev ? "down" : "up"}">${v <= prev ? "−" : "+"}${fmt(Math.abs(v - prev), 4)}</span>`;
+      return `<tr><td>${fmt(s)}</td><td>${fmt(s * D.total_batch / 1e9, 3)}B</td><td>${fmt(v, 4)}</td><td>${d}</td><td>${fmt(Math.exp(v), 2)}</td><td>${i != null ? when(D.time[i]) : ""}</td></tr>`;
+    }).join("") + "</tbody>";
+}
+
+// ---------------------------------------------------------------- main loop
+function render() {
+  if (!D) return;
+  const X = derive();
+  trainingRunning = !!X.running;
+  $("#gpuWarn").style.display = state.dev === "cuda" && trainingRunning ? "" : "none";
+  renderTiles(X); renderCharts(X); renderSamples(); renderTable();
+  if (!D.chat_model && !chatMsgs.length) $("#chatInfo").textContent = "대화 모델이 아직 없습니다 (sft.py로 학습하면 여기서 쓸 수 있습니다)";
+  else if (D.chat_model && $("#chatInfo").textContent.startsWith("대화 모델이 아직")) $("#chatInfo").textContent = "ckpt/sft/model.pt";
+  $("#updated").textContent = `갱신 ${new Date().toLocaleTimeString("ko-KR")} · 30초마다 자동`;
+  try { localStorage.setItem("dash-state", JSON.stringify(state)); } catch (e) {}
+}
+async function refresh() {
+  try {
+    const r = await fetch("/api/data", { cache: "no-store" });
+    D = await r.json();
+    render();
+  } catch (e) {
+    $("#status").innerHTML = `<span class="dot" style="background:var(--critical)"></span><span>대시보드 서버 연결 끊김</span>`;
+  }
+}
+
+function bindSeg(id, key, num) {
+  const seg = $(id);
+  seg.querySelectorAll("button").forEach((b) => {
+    b.classList.toggle("on", String(state[key]) === b.dataset.v);
+    b.onclick = () => {
+      state[key] = num ? Number(b.dataset.v) : b.dataset.v;
+      seg.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      render();
+    };
+  });
+}
+bindSeg("#xmode", "x", false);
+bindSeg("#gDev", "dev", false);
+bindSeg("#range", "range", true);
+$("#smooth").value = state.smooth; $("#smoothv").textContent = Number(state.smooth).toFixed(2);
+$("#smooth").oninput = (e) => { state.smooth = Number(e.target.value); $("#smoothv").textContent = state.smooth.toFixed(2); render(); };
+$("#logy").checked = state.logy; $("#logy").onchange = (e) => { state.logy = e.target.checked; render(); };
+$("#early").checked = state.early; $("#early").onchange = (e) => { state.early = e.target.checked; render(); };
+$("#sampleStep").onchange = (e) => { sampleSel = Number(e.target.value); renderSamples(); };
+$("#refresh").onclick = refresh;
+$("#theme").onclick = () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark"
+                                                       : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("dash-theme", document.documentElement.dataset.theme); } catch (e) {}
+  for (const k in charts) { charts[k].destroy(); delete charts[k]; }
+  render();
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { for (const k in charts) { charts[k].destroy(); delete charts[k]; } render(); });
+
+let genAbort = null;
+function onGenEvent(ev, boxes) {
+  const out = $("#genOut");
+  if (ev.type === "status") { $("#genInfo").textContent = ev.text; }
+  else if (ev.type === "start") {
+    if (ev.i === 0) out.innerHTML = "";
+    const div = document.createElement("div");
+    div.className = "sample";
+    div.innerHTML = `<b>${esc(ev.prompt)}</b><span class="gen"></span><span class="cursor">▍</span><div class="meta sub"></div>`;
+    out.appendChild(div);
+    boxes[ev.i] = div;
+    $("#genInfo").textContent = `스텝 ${fmt(ev.step)} 모델 · ${ev.i + 1}번째 생성 중…`;
+  } else if (ev.type === "delta") {
+    boxes[ev.i].querySelector(".gen").textContent += ev.text;
+  } else if (ev.type === "done") {
+    boxes[ev.i].querySelector(".cursor").remove();
+    boxes[ev.i].querySelector(".meta").textContent = `${ev.tokens}토큰 · ${fmt(ev.tok_s, 1)} tok/s · ${state.dev === "cuda" ? "GPU" : "CPU"}`;
+  } else if (ev.type === "end") {
+    $("#genInfo").textContent = `스텝 ${fmt(ev.step)} 모델 · 총 ${fmt(ev.seconds, 1)}초`;
+  } else if (ev.type === "error") {
+    out.insertAdjacentHTML("beforeend", `<div class="err">생성 실패: ${esc(ev.text)}</div>`);
+  }
+}
+$("#genBtn").onclick = async () => {
+  const btn = $("#genBtn");
+  if (genAbort) { genAbort.abort(); return; }  // the button is "중지" while generating
+  genAbort = new AbortController();
+  btn.textContent = "중지"; btn.classList.remove("primary");
+  $("#genOut").innerHTML = `<div class="sub">CPU로 생성을 시작합니다…</div>`;
+  const boxes = {};
+  try {
+    const r = await fetch("/api/generate", { method: "POST", signal: genAbort.signal, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: $("#prompt").value, tokens: Number($("#gTokens").value), device: state.dev,
+                             repetition_penalty: Number($("#gRep").value), no_repeat_ngram: Number($("#gNg").value),
+                             top_p: Number($("#gTopP").value),
+                             temperature: Number($("#gTemp").value), n: Number($("#gN").value) }) });
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let k;
+      while ((k = buf.indexOf("\n\n")) >= 0) {  // server-sent events: "data: {...}\n\n"
+        const line = buf.slice(0, k); buf = buf.slice(k + 2);
+        if (line.startsWith("data: ")) onGenEvent(JSON.parse(line.slice(6)), boxes);
+      }
+    }
+  } catch (e) {
+    if (e.name === "AbortError") {
+      document.querySelectorAll("#genOut .cursor").forEach((c) => c.remove());
+      $("#genInfo").textContent = "중지했습니다";
+    } else {
+      $("#genOut").insertAdjacentHTML("beforeend", `<div class="err">생성 실패: ${esc(String(e.message || e))}</div>`);
+    }
+  } finally {
+    genAbort = null;
+    btn.textContent = "생성"; btn.classList.add("primary");
+  }
+};
+$("#prompt").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("#genBtn").click(); });
+
+// ------------------------------------------------------------------ chat with the SFT model
+let chatMsgs = [], chatAbort = null;
+bindSeg("#cDev", "cdev", false);
+function chatScroll() { const l = $("#chatLog"); l.scrollTop = l.scrollHeight; }
+function addBubble(role, text) {
+  const d = document.createElement("div");
+  d.className = `msg ${role}`;
+  if (text != null) d.textContent = text;
+  $("#chatLog").appendChild(d); chatScroll();
+  return d;
+}
+$("#chatReset").onclick = () => { if (chatAbort) chatAbort.abort(); chatMsgs = []; $("#chatLog").innerHTML = ""; $("#chatInfo").textContent = "새 대화"; };
+$("#chatSend").onclick = async () => {
+  const btn = $("#chatSend");
+  if (chatAbort) { chatAbort.abort(); return; }
+  const q = $("#chatIn").value.trim();
+  if (!q) return;
+  $("#chatIn").value = "";
+  chatMsgs.push({ role: "user", content: q });
+  addBubble("user", q);
+  const box = addBubble("assistant", null);
+  const body = document.createElement("span"), cur = document.createElement("span"), meta = document.createElement("div");
+  cur.className = "cursor"; cur.textContent = "▍"; meta.className = "meta";
+  box.append(body, cur, meta);
+  const parts = [];
+  let tail = null;
+  chatAbort = new AbortController();
+  btn.textContent = "중지"; btn.classList.remove("primary");
+  try {
+    const r = await fetch("/api/chat", { method: "POST", signal: chatAbort.signal, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: chatMsgs, device: state.cdev, max_tokens: Number($("#cTokens").value),
+                             temperature: Number($("#cTemp").value), repetition_penalty: Number($("#cRep").value),
+                             top_p: Number($("#cTopP").value), system: $("#cSys").value }) });
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let k;
+      while ((k = buf.indexOf("\n\n")) >= 0) {
+        const line = buf.slice(0, k); buf = buf.slice(k + 2);
+        if (!line.startsWith("data: ")) continue;
+        const ev = JSON.parse(line.slice(6));
+        if (ev.type === "status") $("#chatInfo").textContent = ev.text;
+        else if (ev.type === "start") $("#chatInfo").textContent = `스텝 ${fmt(ev.step)} 대화 모델 · 답변 생성 중…`;
+        else if (ev.type === "delta") {
+          if (!tail) { tail = document.createTextNode(""); body.appendChild(tail); parts.push(""); }
+          tail.textContent += ev.text; parts[parts.length - 1] += ev.text; chatScroll();
+        } else if (ev.type === "tool") {
+          const t = document.createElement("span");
+          t.className = "tool"; t.textContent = ev.result; t.title = `계산기: ${ev.expr} = ${ev.result}`;
+          body.appendChild(t); tail = null;
+          parts.push({ tool: ev.expr, result: ev.result });
+        } else if (ev.type === "done") {
+          meta.textContent = `${ev.tokens}토큰 · ${fmt(ev.tok_s, 1)} tok/s · ${state.cdev === "cuda" ? "GPU" : "CPU"}` + (ev.reason === "length" ? " · 길이 제한으로 잘림" : "");
+          $("#chatInfo").textContent = "답변 완료";
+        } else if (ev.type === "error") {
+          box.insertAdjacentHTML("beforeend", `<div class="err">실패: ${esc(ev.text)}</div>`);
+        }
+      }
+    }
+  } catch (e) {
+    if (e.name === "AbortError") { meta.textContent = "중지함"; }
+    else box.insertAdjacentHTML("beforeend", `<div class="err">실패: ${esc(String(e.message || e))}</div>`);
+  } finally {
+    cur.remove();
+    chatAbort = null;
+    btn.textContent = "보내기"; btn.classList.add("primary");
+    if (parts.length) chatMsgs.push({ role: "assistant", content: parts });
+    else chatMsgs.pop();  // nothing came back: forget the question too
+  }
+};
+$("#chatIn").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#chatSend").click(); } });
+
+refresh();
+setInterval(refresh, 30000);
+</script>
+</body>
+</html>

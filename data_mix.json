@@ -1,0 +1,26 @@
+{
+  "_comment": "Data mixture used by pretrain.py from step 10000 on (target 10.5B tokens = 40055 steps). Weights = share of training tokens. Phase 2 starts with the learning-rate decay ('warmdown' = step 28038) and leans on knowledge-dense data (wiki, books, textbooks). Keep the order of 'sources' fixed: it seeds each source's shuffle.",
+  "seed": 2024,
+  "sources": {
+    "ko":               ["data/tokens/train_ko_*.bin"],
+    "en":               ["data/tokens/train_en_*.bin"],
+    "kowiki":           ["data/tokens/train_kowiki_*.bin"],
+    "math":             ["data/tokens/train_math_*.bin"],
+    "cosmo":            ["data/tokens/train_cosmo_*.bin", "data/tokens_extra/train_cosmo_*.bin"],
+    "arith":            ["data/tokens/train_arith_*.bin"],
+    "kobook_books":     ["data/tokens_extra/train_kobook_books_*.bin"],
+    "kobook":           ["data/tokens_extra/train_kobook_[0-9]*.bin"],
+    "kobook_lit_books": ["data/tokens_extra/train_kobook_lit_books_*.bin"],
+    "kobook_lit":       ["data/tokens_extra/train_kobook_lit_[0-9]*.bin"],
+    "enwiki":           ["data/tokens_extra/train_enwiki_*.bin"]
+  },
+  "heldout": "data/tokens_extra/heldout_*.bin",
+  "phases": [
+    {"start_step": 0, "weights": {
+      "ko": 0.26, "kobook_books": 0.035, "kobook": 0.08, "kobook_lit_books": 0.02, "kobook_lit": 0.015, "kowiki": 0.03,
+      "en": 0.31, "enwiki": 0.04, "cosmo": 0.07, "math": 0.11, "arith": 0.03}},
+    {"start_step": "warmdown", "weights": {
+      "ko": 0.12, "kobook_books": 0.07, "kobook": 0.08, "kobook_lit_books": 0.02, "kobook_lit": 0.01, "kowiki": 0.14,
+      "en": 0.19, "enwiki": 0.10, "cosmo": 0.13, "math": 0.11, "arith": 0.03}}
+  ]
+}

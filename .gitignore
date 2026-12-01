@@ -1,0 +1,15 @@
+# environment
+.venv/
+__pycache__/
+
+# data and models are too big for git (see README for how to rebuild them)
+data/
+ckpt/**
+# ...but keep the training logs and evaluation results
+!ckpt/**/
+!ckpt/**/log.jsonl
+!ckpt/**/*.log
+!ckpt/**/eval_*.json
+
+# old tokenizer kept only for reference
+tokenizer/tokenizer_old_2digit.json

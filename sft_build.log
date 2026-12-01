@@ -1,0 +1,37 @@
+loading sources...
+  ko_talk    160,000 conversations
+  en_talk    110,000 conversations
+  koalpaca    21,149 conversations
+  everyday     2,002 conversations
+  korquad     30,000 conversations
+  squad       20,000 conversations
+  aihub_qa    40,000 conversations
+  gsm8k        7,473 conversations
+  gsm8k_ko     7,473 conversations
+  ko_math     50,000 conversations
+  en_math     30,000 conversations
+  code        25,000 conversations
+  arith       12,000 conversations
+  identity        75 conversations
+  systemchats   20,000 conversations
+  lang_switch    8,000 conversations
+  persona      3,000 conversations
+  added a generic system prompt to 29,021 conversations
+  ko_talk    158,586 conv |   127.9M tok ( 103.3M trained) | dropped 1214, cut 196
+  en_talk    108,919 conv |    91.8M tok (  74.6M trained) | dropped 881, cut 141
+  koalpaca    20,949 conv |     4.1M tok (   3.3M trained) | dropped 0, cut 0
+  everyday     1,962 conv |     0.4M tok (   0.2M trained) | dropped 0, cut 0
+  korquad     29,793 conv |     8.5M tok (   0.2M trained) | dropped 7, cut 0
+  squad       19,800 conv |     4.4M tok (   0.2M trained) | dropped 0, cut 0
+  aihub_qa    39,800 conv |    10.1M tok (   0.4M trained) | dropped 0, cut 0
+  gsm8k        7,324 conv |     1.4M tok (   0.8M trained) | dropped 0, cut 0
+  gsm8k_ko     7,324 conv |     1.4M tok (   0.8M trained) | dropped 0, cut 0
+  ko_math     49,795 conv |    17.8M tok (  14.3M trained) | dropped 5, cut 0
+  en_math     29,800 conv |     7.5M tok (   5.5M trained) | dropped 0, cut 0
+  code        24,800 conv |     9.1M tok (   5.7M trained) | dropped 0, cut 0
+  arith       11,800 conv |     0.5M tok (   0.3M trained) | dropped 0, cut 0
+  identity        74 conv |     0.0M tok (   0.0M trained) | dropped 0, cut 0
+  systemchats   19,800 conv |    12.7M tok (  10.5M trained) | dropped 0, cut 3
+  lang_switch    7,581 conv |     2.6M tok (   1.6M trained) | dropped 265, cut 0
+  persona      2,940 conv |     0.1M tok (   0.0M trained) | dropped 0, cut 0
+done: 541,047 train / 2,753 val conversations, 300M tokens -> data/sft/
