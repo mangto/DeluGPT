@@ -573,3 +573,9 @@ python pretrain.py --synthetic --max_steps 20
 - Gemma 2: logit soft-capping
 - Primer: ReLU² 활성화
 - 데이터: HuggingFace의 FineWeb-Edu, FineWeb-2, FineMath, SmolLM-Corpus(Cosmopedia-v2), Wikimedia Wikipedia
+
+---
+
+## 라이선스
+
+코드는 [MIT 라이선스](LICENSE)입니다. 학습 데이터(FineWeb, 위키백과, AI Hub 등)는 이 저장소에 들어 있지 않으며, 각각 원래 라이선스와 이용 약관을 따릅니다. 특히 AI Hub 데이터는 AI Hub에서 직접 받아야 하고 재배포할 수 없습니다.
