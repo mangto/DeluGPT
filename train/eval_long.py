@@ -1,13 +1,18 @@
 """
 Does the model use a long context? Loss by position on long held-out documents (data/tokens_long/heldout_long_*).
 
-  .\.venv\Scripts\python.exe eval_long.py ckpt/base/model.pt
-  .\.venv\Scripts\python.exe eval_long.py ckpt/long/model.pt --seq_len 4096
+  .\.venv\Scripts\python.exe train/eval_long.py ckpt/base/model.pt
+  .\.venv\Scripts\python.exe train/eval_long.py ckpt/long/model.pt --seq_len 4096
 
 Each window is the first seq_len tokens of a document longer than that. A model that uses the context
 gets a lower loss later in the document (it has read more of it). A model trained on 2048 tokens usually
 gets worse after position 2048 instead.
 """
+import os as _os
+import sys as _sys
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+_sys.path.insert(0, _ROOT)  # the gpt package lives in the project root
+_os.chdir(_ROOT)  # data/, ckpt/, tokenizer/ are relative to the project root
 import argparse
 import glob
 import json

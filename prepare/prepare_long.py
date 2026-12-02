@@ -2,13 +2,18 @@
 Long-document data for extending the context from 2048 to 4096 tokens (no download: it is cut out of the
 already tokenized pretraining shards).
 
-  .\.venv\Scripts\python.exe prepare_long.py            # -> data/tokens_long/
+  .\.venv\Scripts\python.exe prepare/prepare_long.py            # -> data/tokens_long/
 
 A context of 4096 only teaches something when the window holds one long document; most web pages are
 shorter than 2048 tokens, so documents of at least --min_len tokens are copied into their own shards
 (train_long_<src>_*.bin). Documents of at least 4096 tokens from the validation files, never trained on,
 become held-out sets (heldout_long_<src>.bin) for checking that the model really uses the longer context.
 """
+import os as _os
+import sys as _sys
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+_sys.path.insert(0, _ROOT)  # the gpt package lives in the project root
+_os.chdir(_ROOT)  # data/, ckpt/, tokenizer/ are relative to the project root
 import argparse
 import glob
 import json

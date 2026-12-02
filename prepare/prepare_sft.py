@@ -1,8 +1,8 @@
 """
 SFT (chat fine-tuning) data: download, convert to one chat format, tokenize.
 
-  .\.venv\Scripts\python.exe prepare_sft.py download     # ~4.3GB into data/raw/sft
-  .\.venv\Scripts\python.exe prepare_sft.py build        # -> data/sft/{train,val}_*.bin + meta.json
+  .\.venv\Scripts\python.exe prepare/prepare_sft.py download     # ~4.3GB into data/raw/sft
+  .\.venv\Scripts\python.exe prepare/prepare_sft.py build        # -> data/sft/{train,val}_*.bin + meta.json
 
 Sources (counts are the default caps, see MIX):
   smol-koreantalk   Korean translation of smol-smoltalk (SmolLM2's chat data, made for small models)
@@ -26,6 +26,11 @@ Sources (counts are the default caps, see MIX):
   persona           a name and role given in the system prompt, used when asked who it is
   (+ 8% of ordinary chats get a plain system prompt such as "You are a helpful assistant.")
 """
+import os as _os
+import sys as _sys
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+_sys.path.insert(0, _ROOT)  # the gpt package lives in the project root
+_os.chdir(_ROOT)  # data/, ckpt/, tokenizer/ are relative to the project root
 import argparse
 import collections
 import glob

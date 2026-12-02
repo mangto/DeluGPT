@@ -1,11 +1,11 @@
 """
 Live training dashboard: loss curves, learning rate, speed, ETA, GPU status, samples, and a prompt box.
 
-  .\.venv\Scripts\python.exe dashboard.py            # opens http://127.0.0.1:8765 in the browser
-  .\.venv\Scripts\python.exe dashboard.py --port 9000 --no_browser
+  .\.venv\Scripts\python.exe app/dashboard.py            # opens http://127.0.0.1:8765 in the browser
+  .\.venv\Scripts\python.exe app/dashboard.py --port 9000 --no_browser
 
-Run it in a second PowerShell window while training. It only reads ckpt/base/log.jsonl, pretrain.log and
-ckpt/base/model.pt; it never touches the training process. The prompt box runs generate.py on the CPU
+Run it in a second PowerShell window while training. It only reads ckpt/base/log.jsonl, logs/pretrain.log and
+ckpt/base/model.pt; it never touches the training process. The prompt box runs app/generate.py on the CPU
 (safe while training) or the GPU (fast; use it when training is not running).
 """
 import argparse
@@ -19,14 +19,14 @@ import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # project root
 os.chdir(ROOT)
 sys.path.insert(0, ROOT)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--port", type=int, default=8765)
 ap.add_argument("--out", default="ckpt/base", help="training output dir (log.jsonl, model.pt)")
-ap.add_argument("--console_log", default="pretrain.log")
+ap.add_argument("--console_log", default="logs/pretrain.log")
 ap.add_argument("--warmup_steps", type=int, default=200)
 ap.add_argument("--warmdown_frac", type=float, default=0.3)
 ap.add_argument("--final_lr_frac", type=float, default=0.05)
@@ -155,7 +155,7 @@ def api_data():
 
 
 # ------------------------------------------------------------------ prompt box
-# Generation runs generate.py --jsonl in a separate process with the project's .venv python, so this
+# Generation runs app/generate.py --jsonl in a separate process with the project's .venv python, so this
 # server itself needs no torch, and a GPU run gives all of its VRAM back the moment it finishes.
 VENV_PY = os.path.join(ROOT, ".venv", "Scripts", "python.exe")
 PY = VENV_PY if os.path.exists(VENV_PY) else sys.executable
@@ -173,7 +173,7 @@ def stream_generate(req, send):
     rp = max(1.0, min(float(req.get("repetition_penalty", 1.2)), 2.0))
     ng = max(0, min(int(req.get("no_repeat_ngram", 4)), 10))
     top_p = max(0.05, min(float(req.get("top_p", 0.95)), 1.0))
-    cmd = [PY, "-u", "generate.py", prompt, "--jsonl", "--device", dev, "--tokens", str(n_tok),
+    cmd = [PY, "-u", "app/generate.py", prompt, "--jsonl", "--device", dev, "--tokens", str(n_tok),
            "--temperature", str(temp), "--n", str(n), "--ckpt", MODEL_PT, "--repetition_penalty", str(rp),
            "--no_repeat_ngram", str(ng), "--top_p", str(top_p)]
     if dev == "cpu":
@@ -227,7 +227,7 @@ def stream_chat(req, send):
         send({"type": "error", "text": "대화 모델(ckpt/sft/model.pt)이 아직 없습니다. sft.py로 먼저 학습하세요."})
         return
     dev = "cuda" if req.get("device") == "cuda" else "cpu"
-    cmd = [PY, "-u", "chat.py", "--jsonl", "--ckpt", SFT_MODEL, "--device", dev,
+    cmd = [PY, "-u", "app/chat.py", "--jsonl", "--ckpt", SFT_MODEL, "--device", dev,
            "--max_tokens", str(max(16, min(int(req.get("max_tokens", 400)), 1024))),
            "--temperature", str(max(0.0, min(float(req.get("temperature", 0.6)), 2.0))),
            "--top_p", str(max(0.05, min(float(req.get("top_p", 0.9)), 1.0))),
@@ -276,7 +276,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path in ("/", "/index.html"):
-            with open(os.path.join(ROOT, "dashboard.html"), "rb") as f:
+            with open(os.path.join(ROOT, "app", "web", "dashboard.html"), "rb") as f:
                 self._send(200, f.read(), "text/html; charset=utf-8")
         elif self.path.startswith("/api/data"):
             self._send(200, json.dumps(api_data()), "application/json")

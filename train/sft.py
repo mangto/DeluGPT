@@ -1,14 +1,19 @@
 """
-Chat fine-tuning (SFT) of the base model on data/sft (made by prepare_sft.py).
+Chat fine-tuning (SFT) of the base model on data/sft (made by prepare/prepare_sft.py).
 
-  .\.venv\Scripts\python.exe sft.py                     # from ckpt/base/model.pt -> ckpt/sft/
-  .\.venv\Scripts\python.exe sft.py --epochs 2          # more passes over the data
-  .\.venv\Scripts\python.exe sft.py --max_steps 5 --out ckpt/sft_test   # quick test
+  .\.venv\Scripts\python.exe train/sft.py                     # from ckpt/base/model.pt -> ckpt/sft/
+  .\.venv\Scripts\python.exe train/sft.py --epochs 2          # more passes over the data
+  .\.venv\Scripts\python.exe train/sft.py --max_steps 5 --out ckpt/sft_test   # quick test
 
 Conversations are packed into rows of 2048 tokens without being split (best fit, the rest is padding).
 Only assistant tokens are trained; the loss is averaged over trained tokens of the whole step.
 Ctrl+C saves; rerunning the same command resumes from <out>/latest.pt.
 """
+import os as _os
+import sys as _sys
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+_sys.path.insert(0, _ROOT)  # the gpt package lives in the project root
+_os.chdir(_ROOT)  # data/, ckpt/, tokenizer/ are relative to the project root
 import argparse
 import json
 import math
@@ -349,7 +354,7 @@ try:
                        os.path.join(args.out, f"model_step{step}.pt"))
     print("done. samples (greedy):", flush=True)
     samples()
-    print(f"chat model: {args.out}/model.pt  ->  .\\.venv\\Scripts\\python.exe chat.py", flush=True)
+    print(f"chat model: {args.out}/model.pt  ->  .\\.venv\\Scripts\\python.exe app\chat.py", flush=True)
 except KeyboardInterrupt:
     print("interrupted, saving... (do not close the window)", flush=True)
     save(step)

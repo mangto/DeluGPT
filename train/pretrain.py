@@ -1,9 +1,14 @@
 """
 Base-model pretraining on a single GPU (tuned for RTX 3070 8GB).
 
-  python pretrain.py                       # full run (resumes automatically from ckpt/base/latest.pt)
-  python pretrain.py --synthetic --max_steps 30    # speed / memory test with random tokens
+  python train/pretrain.py                       # full run (resumes automatically from ckpt/base/latest.pt)
+  python train/pretrain.py --synthetic --max_steps 30    # speed / memory test with random tokens
 """
+import os as _os
+import sys as _sys
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+_sys.path.insert(0, _ROOT)  # the gpt package lives in the project root
+_os.chdir(_ROOT)  # data/, ckpt/, tokenizer/ are relative to the project root
 import argparse
 import glob
 import json
@@ -54,8 +59,8 @@ p.add_argument("--synthetic", action="store_true")
 p.add_argument("--ce_checkpoint", type=int, default=1, help="0 is slower and +2GB VRAM on a 3070")
 p.add_argument("--no_resume", action="store_true")
 p.add_argument("--init", default="", help="start a new run from these model weights (used when <out>/latest.pt does not exist)")
-p.add_argument("--log_file", default="pretrain.log", help="console output is also appended here ('' to disable)")
-p.add_argument("--mix", default="data_mix.json", help="data mixture config; used when the file exists")
+p.add_argument("--log_file", default="logs/pretrain.log", help="console output is also appended here ('' to disable)")
+p.add_argument("--mix", default="train/data_mix.json", help="data mixture config; used when the file exists")
 p.add_argument("--extra_val_batches", type=int, default=16, help="batches per held-out set of the mixture")
 args = p.parse_args()
 
@@ -75,6 +80,7 @@ class _Tee:
     """Copy stdout into a log file ourselves. Piping through PowerShell's Tee-Object kills python on
     Ctrl+C before the interrupt checkpoint is written."""
     def __init__(self, stream, path):
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
         self.stream, self.f = stream, open(path, "a", encoding="utf-8")
     def write(self, s):
         self.stream.write(s)
@@ -152,7 +158,7 @@ if args.synthetic:
 else:
     old_sd = ck["loader"] if ck is not None else None
     if args.mix and os.path.exists(args.mix):
-        # Weighted mixture of sources (data_mix.json). When switching from the plain loader, the windows
+        # Weighted mixture of sources (train/data_mix.json). When switching from the plain loader, the windows
         # it already served are skipped, so no data is repeated before its source is used up.
         mix = json.load(open(args.mix, encoding="utf-8"))
         if old_sd is not None and old_sd.get("type") == "mix":

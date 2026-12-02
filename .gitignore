@@ -1,15 +1,13 @@
 # environment
 .venv/
 __pycache__/
+.claude/
 
-# data and models are too big for git (see README for how to rebuild them)
+# data, models and logs stay on this computer (see README for how to rebuild data)
 data/
-ckpt/**
-# ...but keep the training logs and evaluation results
-!ckpt/**/
-!ckpt/**/log.jsonl
-!ckpt/**/*.log
-!ckpt/**/eval_*.json
+ckpt/
+logs/
+*.log
 
 # old tokenizer kept only for reference
 tokenizer/tokenizer_old_2digit.json

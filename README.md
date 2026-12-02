@@ -121,11 +121,11 @@ RTX 3070 한 장(VRAM 8GB)과 RAM 32GB짜리 집 컴퓨터로 GPT를 바닥부�
 
 한국어(웹+위키)와 영어(웹+수학+교과서) 비율은 대략 43 : 54입니다. 사칙연산 데이터는 한/영 반반이라 양쪽에 나눠 들어갑니다. 소스마다 처음 2,000개 문서는 학습에서 빼고 검증용으로 따로 모아 뒀습니다(총 약 1,400만 토큰).
 
-### 10,000스텝부터: 데이터 추가와 비율 조정 (`data_mix.json`)
+### 10,000스텝부터: 데이터 추가와 비율 조정 (`train/data_mix.json`)
 
 10,000스텝까지는 위 데이터를 무작위로 섞어 그대로 학습했습니다. 그 뒤로는 데이터를 더 넣고 소스별 비율을 직접 정해서 학습합니다. 총 학습량도 90억에서 **105억 토큰(40,055스텝)**으로 늘렸습니다.
 
-추가한 데이터 (`data/tokens_extra/`, `python prepare_data.py kobook` / `extra`):
+추가한 데이터 (`data/tokens_extra/`, `python prepare/prepare_data.py kobook` / `extra`):
 
 | 소스 | 내용 | 토큰 |
 |---|---|---|
@@ -160,7 +160,7 @@ RTX 3070 한 장(VRAM 8GB)과 RAM 32GB짜리 집 컴퓨터로 GPT를 바닥부�
 - **이미 본 데이터는 다시 보지 않습니다.** 기존 로더의 섞는 순서로부터 0~10,000스텝에 본 부분을 정확히 계산해서 빼고, 아직 안 본 데이터부터 씁니다.
 - 새 소스마다 학습에 안 쓰는 문서를 따로 빼 뒀습니다(`heldout_*.bin`). 평가할 때 이 문서들로 소스별 손실을 따로 출력합니다(`** held-out: ...`). 원래 검증 손실은 같은 검증 세트로 계속 재서 그래프가 이어집니다.
 - 28,038스텝(감소 시작 직전)에 `ckpt/base/pre_decay.pt`가 자동으로 저장됩니다. 나중에 감소 구간만 다른 비율로 다시 돌리거나, 학습을 더 늘리고 싶을 때 여기서 시작하면 됩니다.
-- `data_mix.json`이 있으면 자동으로 이 방식으로 학습합니다. 비율을 바꾸려면 이 파일의 `weights`만 고치고 재시작하면 됩니다. 단, `sources` 순서는 바꾸지 마세요. 순서가 소스별로 섞는 순서를 정합니다.
+- `train/data_mix.json`이 있으면 자동으로 이 방식으로 학습합니다. 비율을 바꾸려면 이 파일의 `weights`만 고치고 재시작하면 됩니다. 단, `sources` 순서는 바꾸지 마세요. 순서가 소스별로 섞는 순서를 정합니다.
 
 ### 수학과 계산 능력에 신경 쓴 부분
 
@@ -209,34 +209,39 @@ RTX 3070 한 장(VRAM 8GB)과 RAM 32GB짜리 집 컴퓨터로 GPT를 바닥부�
 
 ```
 GPT/
-├── gpt/
-│   ├── model.py        모델 정의 (GPTConfig, GPT, 생성 함수)
-│   ├── optim.py        Muon 옵티마이저와 옵티마이저 구성
-│   ├── data.py         토큰 파일 로더 (중단 후 같은 위치에서 재개 가능)
-│   ├── tokenizer.py    토크나이저 정의와 학습
-│   ├── arith.py        사칙연산 학습지 생성기
-│   ├── infer.py        빠른 생성 (KV 캐시 + CUDA 그래프, 반복 억제)
-│   └── chat.py         대화 형식, 계산기 도구, 대화 생성
-├── prepare_data.py     데이터 다운로드, 토크나이저 학습, 토큰화
-├── pretrain.py         사전학습
-├── prepare_sft.py      대화 데이터 다운로드, 변환, 토큰화
-├── prepare_long.py     긴 문서만 골라 컨텍스트 늘리기용 데이터 만들기
-├── eval_long.py        문서 안 위치별 손실 (긴 컨텍스트를 쓰는지 확인)
-├── sft.py              대화형 파인튜닝
-├── finetune.ps1        사전학습 뒤 컨텍스트 늘리기 + SFT를 한 번에
-├── chat.py             파인튜닝 모델과 대화 (터미널)
-├── generate.py         학습된 모델로 글 생성
-├── dashboard.py        학습 대시보드 서버 (dashboard.html을 띄움)
-├── serve.py            대화 웹사이트 서버 (모델을 GPU/CPU에 올려 두고 web/index.html을 띄움)
-├── web/                대화 웹사이트 페이지 (index.html 하나, favicon.svg)
-├── train.ps1           데이터 준비부터 학습까지 한 번에 실행
-├── data_mix.json       10,000스텝 이후 데이터 소스와 비율
-├── data_mix_long.json  컨텍스트 늘리기 단계의 데이터 비율
-├── tokenizer/          학습된 토크나이저
-├── data/
-│   ├── raw/            내려받은 원본 parquet (각 소스 첫 파일만 남음)
-│   └── tokens/         토큰화된 학습/검증 데이터 (uint16, 약 17GB)
-└── ckpt/base/          체크포인트와 학습 로그
+├── gpt/                    모델과 공통 코드 (다른 스크립트가 모두 이걸 씀)
+│   ├── model.py            모델 정의 (GPTConfig, GPT, 생성 함수)
+│   ├── optim.py            Muon 옵티마이저와 옵티마이저 구성
+│   ├── data.py             토큰 파일 로더 (중단 후 같은 위치에서 재개 가능)
+│   ├── tokenizer.py        토크나이저 정의와 학습
+│   ├── arith.py            사칙연산 학습지 생성기
+│   ├── infer.py            빠른 생성 (KV 캐시 + CUDA 그래프, 앞부분 재사용, 반복 억제)
+│   └── chat.py             대화 형식, 계산기 도구, 대화 생성
+├── prepare/                데이터 만들기
+│   ├── prepare_data.py     사전학습 데이터 다운로드, 토크나이저 학습, 토큰화
+│   ├── prepare_long.py     긴 문서만 골라 컨텍스트 늘리기용 데이터 만들기
+│   └── prepare_sft.py      대화 데이터 다운로드, 변환, 토큰화
+├── train/                  학습
+│   ├── train.ps1           데이터 준비부터 사전학습까지 한 번에
+│   ├── pretrain.py         사전학습 (컨텍스트 늘리기에도 씀)
+│   ├── data_mix.json       10,000스텝 이후 데이터 소스와 비율
+│   ├── data_mix_long.json  컨텍스트 늘리기 단계의 데이터 비율
+│   ├── eval_long.py        문서 안 위치별 손실 (긴 컨텍스트를 쓰는지 확인)
+│   ├── sft.py              대화형 파인튜닝
+│   └── finetune.ps1        사전학습 뒤 컨텍스트 늘리기 + SFT를 한 번에
+├── app/                    쓰기
+│   ├── serve.py            대화 웹사이트 서버 (모델을 올려 두고 web/index.html을 띄움)
+│   ├── chat.py             터미널에서 대화
+│   ├── generate.py         베이스 모델로 글 이어 쓰기
+│   ├── dashboard.py        학습 대시보드 서버
+│   └── web/                index.html (대화 웹사이트), dashboard.html, favicon.svg
+├── tokenizer/              학습된 토크나이저
+├── data/                   (git에 없음) 원본과 토큰화된 데이터
+├── ckpt/                   (git에 없음) 체크포인트, 학습 로그(log.jsonl, sft.log), 평가 결과
+└── logs/                   (git에 없음) 사전학습·컨텍스트 늘리기 콘솔 로그
+```
+
+스크립트는 어느 폴더에서 실행해도 프로젝트 폴더를 기준으로 `data/`, `ckpt/`, `tokenizer/`를 찾습니다. 명령은 아래처럼 프로젝트 폴더에서 `app/serve.py`처럼 경로를 붙여 실행하면 됩니다.
 ```
 
 ---
@@ -255,8 +260,8 @@ pip install -r requirements.txt
 ### 데이터 준비 (지금은 이미 끝난 상태)
 
 ```powershell
-python prepare_data.py tokenizer   # 소스마다 샘플을 받아 토크나이저 학습
-python prepare_data.py tokenize    # 전체 다운로드 후 토큰화
+python prepare/prepare_data.py tokenizer   # 소스마다 샘플을 받아 토크나이저 학습
+python prepare/prepare_data.py tokenize    # 전체 다운로드 후 토큰화
 ```
 
 토큰화는 소스별 진행 상황을 `data/tokens/progress_*.json`에 기록합니다. 도중에 멈추더라도 다시 실행하면 끝난 부분은 건너뜁니다. 디스크를 아끼기 위해 처리가 끝난 원본 파일은 바로 지웁니다(검증용으로 쓴 첫 파일만 남김).
@@ -269,16 +274,16 @@ python prepare_data.py tokenize    # 전체 다운로드 후 토큰화
 
 > "running scripts is disabled on this system" 에러가 나면 Windows가 PowerShell 스크립트 실행을 막고 있는 겁니다. `powershell -ExecutionPolicy Bypass -File .\train.ps1`로 실행하거나, `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`를 한 번 실행해 두면 이후로는 그냥 `.\train.ps1`로 됩니다. `.venv\Scripts\Activate.ps1`도 같은 이유로 막힐 수 있습니다.
 
-이 스크립트 하나로 데이터 준비 확인과 학습 시작이 모두 됩니다. 출력은 `pretrain.log`에도 저장됩니다. `pretrain.py`를 직접 실행해도 됩니다.
+이 스크립트 하나로 데이터 준비 확인과 학습 시작이 모두 됩니다. 출력은 `logs/pretrain.log`에도 저장됩니다. `train/pretrain.py`를 직접 실행해도 됩니다.
 
 ```powershell
-python pretrain.py
+python train/pretrain.py
 ```
 
 - **중단**: `Ctrl+C`를 한 번 누르면 그 자리에서 체크포인트를 저장하고 끝납니다. "saved checkpoint" 메시지가 나올 때까지(5~10초) 창을 닫지 마세요.
 - **재개**: 같은 명령을 다시 실행하면 `ckpt/base/latest.pt`에서 이어서 합니다. 데이터 순서까지 그대로 이어지기 때문에 끊었다 다시 해도 결과가 같습니다.
 - **자동 저장**: 250스텝(약 70분)마다 저장합니다. 정전이 나도 최대 1시간 남짓만 잃습니다.
-- **스냅샷**: 5,000스텝마다 `ckpt/base/snapshots/model_stepNNNNN.pt`로 모델을 따로 남깁니다(개당 약 1GB). `model.pt`는 계속 덮어쓰지만 스냅샷은 남아서, 나중에 단계별로 비교할 수 있습니다. 예: `python generate.py "대한민국의 수도는" --ckpt ckpt/base/snapshots/model_step10000.pt`
+- **스냅샷**: 5,000스텝마다 `ckpt/base/snapshots/model_stepNNNNN.pt`로 모델을 따로 남깁니다(개당 약 1GB). `model.pt`는 계속 덮어쓰지만 스냅샷은 남아서, 나중에 단계별로 비교할 수 있습니다. 예: `python app/generate.py "대한민국의 수도는" --ckpt ckpt/base/snapshots/model_step10000.pt`
 
 ### 학습 중에 보이는 것
 
@@ -298,7 +303,7 @@ step   1200/34333 | loss 3.4120 (ema 3.4502) | lr x1.000 | gnorm 0.31 | 15,640 t
 학습 진행 상황을 브라우저에서 그래프로 볼 수 있습니다. 학습은 그대로 두고 PowerShell 창을 하나 더 열어서 실행하세요.
 
 ```powershell
-.\.venv\Scripts\python.exe dashboard.py
+.\.venv\Scripts\python.exe app/dashboard.py
 ```
 
 브라우저에 `http://127.0.0.1:8765`가 자동으로 열리고, 30초마다 새로 고쳐집니다. 대시보드는 로그 파일과 저장된 모델을 읽기만 하므로 켜고 끄는 것이 학습에 영향을 주지 않습니다. 끌 때는 그 창에서 `Ctrl+C`를 누르면 됩니다.
@@ -321,8 +326,8 @@ step   1200/34333 | loss 3.4120 (ema 3.4502) | lr x1.000 | gnorm 0.31 | 15,640 t
 학습 중에도 `ckpt/base/model.pt`가 250스텝마다 갱신되니, 아무 때나 중간 결과를 볼 수 있습니다. 학습을 멈출 필요 없이 **PowerShell 창을 하나 더 열어서** 실행하면 됩니다.
 
 ```powershell
-.\.venv\Scripts\python.exe generate.py "대한민국의 수도는" --device cpu
-.\.venv\Scripts\python.exe generate.py "347 + 589 =" --tokens 30 --n 3 --device cpu
+.\.venv\Scripts\python.exe app/generate.py "대한민국의 수도는" --device cpu
+.\.venv\Scripts\python.exe app/generate.py "347 + 589 =" --tokens 30 --n 3 --device cpu
 ```
 
 - 그냥 `python`이라고 치면 가상환경이 아니라 컴퓨터에 따로 깔린 파이썬이 실행됩니다. 그 파이썬의 PyTorch는 버전이 낮아서 `No module named 'torch.nn.attention'` 에러가 납니다. 꼭 `.\.venv\Scripts\python.exe`로 실행하거나, 먼저 `.\.venv\Scripts\Activate.ps1`로 가상환경을 켜세요.
@@ -356,7 +361,7 @@ step   1200/34333 | loss 3.4120 (ema 3.4502) | lr x1.000 | gnorm 0.31 | 15,640 t
 ### 왜 따로 학습해야 하나
 2048로 학습한 모델에 4096토큰을 넣으면, 2048 이후 위치는 처음 보는 위치라서 오히려 손실이 올라갑니다. 긴 문서로 조금만 더 학습시키면 늘어난 길이를 쓰게 됩니다. RoPE base를 처음부터 100,000으로 크게 잡아 둬서, 위치 인코딩은 따로 손대지 않고 그대로 늘렸습니다.
 
-### 긴 문서 데이터 (`prepare_long.py`)
+### 긴 문서 데이터 (`prepare/prepare_long.py`)
 웹 문서는 대부분 2048토큰보다 짧아서(한국어 웹 문서 중앙값 약 480토큰), 그냥 4096으로 자르면 짧은 문서 여러 개가 붙은 창이 대부분입니다. 그래서 이미 토큰화해 둔 데이터에서 **2,500토큰 이상인 문서만** 골라 따로 모았습니다(새로 받을 건 없습니다).
 
 | 소스 | 토큰 | 문서 수 |
@@ -367,33 +372,33 @@ step   1200/34333 | loss 3.4120 (ema 3.4502) | lr x1.000 | gnorm 0.31 | 15,640 t
 | 영어 위키 | 0.7억 | 1.4만 |
 | 수학 | 0.5억 | 0.9만 |
 
-학습할 때는 긴 문서 55%(위 표 + 책 말뭉치)와 원래 데이터 45%를 섞습니다(`data_mix_long.json`). 원래 데이터를 섞는 건 짧은 글 실력과 계산 능력이 떨어지지 않게 하려는 것입니다.
+학습할 때는 긴 문서 55%(위 표 + 책 말뭉치)와 원래 데이터 45%를 섞습니다(`train/data_mix_long.json`). 원래 데이터를 섞는 건 짧은 글 실력과 계산 능력이 떨어지지 않게 하려는 것입니다.
 
 ### 설정
 - 3억 토큰, 1,145스텝, 약 5.5시간 (4096 길이 × 한 줄씩 × 누적 64 = 스텝당 262,144토큰, 약 15,000 tok/s)
 - 학습률: 사전학습 최고치의 10%까지 50스텝 동안 올렸다가 0까지 직선으로 내림
-- 결과: `ckpt/long/`, 로그: `long.log`
+- 결과: `ckpt/long/`, 로그: `logs/long.log`
 
 ### 8192는 왜 안 했나
 직접 재 보니 8192는 그냥 돌리면 메모리가 10.9GB 필요해서 8GB를 넘고, 1,300 tok/s까지 떨어졌습니다. gradient checkpointing(중간값을 저장하지 않고 다시 계산)을 켜면 6.7GB, 10,300 tok/s로 돌아가긴 합니다. 하지만 4096(15,000 tok/s)보다 30% 느리고, 이 크기 모델은 8천 토큰을 넣어 줘도 먼 내용을 정확히 끌어오는 능력이 약해서 4096으로 정했습니다. 나중에 필요하면 4096 모델에서 한 번 더 늘리면 됩니다.
 
-### 효과 확인 (`eval_long.py`)
+### 효과 확인 (`train/eval_long.py`)
 사전학습에 쓰지 않은 검증용 긴 문서로, 문서 안 위치별(512토큰 단위) 손실을 잽니다. 앞부분을 많이 읽을수록 뒤쪽을 더 잘 맞혀야 정상입니다.
 
 ```powershell
-.\.venv\Scripts\python.exe eval_long.py ckpt/base/model.pt   # 확장 전: 2048 이후 손실이 올라가야 정상
-.\.venv\Scripts\python.exe eval_long.py ckpt/long/model.pt   # 확장 후: 뒤로 갈수록 내려가야 함
+.\.venv\Scripts\python.exe train/eval_long.py ckpt/base/model.pt   # 확장 전: 2048 이후 손실이 올라가야 정상
+.\.venv\Scripts\python.exe train/eval_long.py ckpt/long/model.pt   # 확장 후: 뒤로 갈수록 내려가야 함
 ```
 
 ---
 
-## 사전학습 이후 한 번에 돌리기 (`finetune.ps1`)
+## 사전학습 이후 한 번에 돌리기 (`train/finetune.ps1`)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .inetune.ps1
 ```
 
-컨텍스트 늘리기와 SFT를 차례로 돌립니다. 사전학습(`pretrain.py`)이 아직 돌고 있으면 끝날 때까지 2분마다 확인하며 기다리므로 미리 켜 둬도 됩니다.
+컨텍스트 늘리기와 SFT를 차례로 돌립니다. 사전학습(`train/pretrain.py`)이 아직 돌고 있으면 끝날 때까지 2분마다 확인하며 기다리므로 미리 켜 둬도 됩니다.
 
 1. 사전학습 마지막 모델(40,055스텝)을 `snapshots/model_step40055.pt`로 복사
 2. 확장 전 모델의 긴 문서 평가 → `ckpt/long/eval_base.json`
@@ -422,7 +427,7 @@ powershell -ExecutionPolicy Bypass -File .inetune.ps1
 - **`<|assistant_end|>`도 학습합니다.** 그래서 할 말을 다 하면 스스로 멈춥니다. 베이스 모델이 끝없이 이어 쓰던 문제가 여기서 해결됩니다.
 - **계산은 계산기에게 맡깁니다.** 모델이 `<|tool_start|>347+589<|tool_end|>`를 쓰면 생성 코드가 파이썬으로 정확히 계산해서 `936`을 넣어 주고, 모델은 그 뒤를 이어 씁니다. 계산기는 숫자와 `+ - * / // % **`, 괄호만 받는 안전한 계산기입니다(`gpt/chat.py`의 `calc`).
 
-### 데이터 (`prepare_sft.py`)
+### 데이터 (`prepare/prepare_sft.py`)
 
 | 데이터 | 언어 | 개수 | 내용 |
 |---|---|---|---|
@@ -450,34 +455,34 @@ powershell -ExecutionPolicy Bypass -File .inetune.ps1
 - 시스템 프롬프트가 없으면 기본 자기소개("한국어와 영어로 학습된 작은 언어 모델")를 하고, 이름을 주면 그 이름을 씁니다.
 - 잘 따를 것으로 예상하는 것: 이름·역할, 답변 언어, 대략적인 성격(유머러스하게, 자세하게 등), 작업 지시(요약, 다시 쓰기)
 - 약할 것으로 예상하는 것: "반말로만", "100자 이내로" 같은 세밀한 말투·형식 규칙, 긴 규칙 목록. 성격·말투 데이터(systemchats)가 영어뿐이라 한국어에서는 덜 정확할 수 있습니다.
-- 쓰는 법: `chat.py --system "너의 이름은 하늘이야. 짧게 답해."` 또는 대화 중 `/system ...`, 대시보드 대화 칸의 system 입력란
+- 쓰는 법: `app/chat.py --system "너의 이름은 하늘이야. 짧게 답해."` 또는 대화 중 `/system ...`, 대시보드 대화 칸의 system 입력란
 
 할루시네이션을 줄이려고 넣은 장치가 두 가지 있습니다.
 - **문서에 없는 건 없다고 답하기**: 독해 데이터의 20%는 질문과 상관없는 다른 문서를 주고 "주어진 문서에는 그 내용이 없습니다"라고 답하게 했습니다. 문서를 줬을 때 지어내지 않고 문서에 근거해 답하는 습관을 들이기 위해서입니다.
 - **다른 회사 모델인 척하지 않기**: 답변에 ChatGPT, OpenAI, Claude, SmolLM 같은 이름이 나오는 대화는 뺐습니다. 작은 모델이 이런 걸 배우면 자기가 ChatGPT라고 말합니다.
 
-모델 이름은 정하지 않았습니다. `prepare_sft.py` 위쪽 `IDENTITY`에 이름을 넣고 `build`를 다시 돌리면 자기소개에 그 이름을 씁니다.
+모델 이름은 정하지 않았습니다. `prepare/prepare_sft.py` 위쪽 `IDENTITY`에 이름을 넣고 `build`를 다시 돌리면 자기소개에 그 이름을 씁니다.
 
 ```powershell
-.\.venv\Scripts\python.exe prepare_sft.py download    # 약 4.3GB, data/raw/sft
-.\.venv\Scripts\python.exe prepare_sft.py build       # data/sft에 토큰화 결과
+.\.venv\Scripts\python.exe prepare/prepare_sft.py download    # 약 4.3GB, data/raw/sft
+.\.venv\Scripts\python.exe prepare/prepare_sft.py build       # data/sft에 토큰화 결과
 ```
 
 4096토큰이 넘는 대화는 들어가는 데까지만 쓰고, 첫 답변조차 안 들어가면 뺍니다(약 2,100개). 2048로 학습한 모델에 쓰려면 `build --seq 2048`로 만드세요.
 
-### 학습 (`sft.py`)
+### 학습 (`train/sft.py`)
 
 ```powershell
-.\.venv\Scripts\python.exe sft.py
+.\.venv\Scripts\python.exe train/sft.py
 ```
 
-- **시작점**: `ckpt/long/model.pt`(4096으로 늘린 모델, `finetune.ps1`이 지정). 결과는 `ckpt/sft/`에 저장됩니다.
+- **시작점**: `ckpt/long/model.pt`(4096으로 늘린 모델, `train/finetune.ps1`이 지정). 결과는 `ckpt/sft/`에 저장됩니다.
 - **데이터 양**: 대화 54만 개, 3.0억 토큰. 1에폭 약 4,600스텝, 약 5.6시간.
 - **묶음(packing)**: 대화를 자르지 않고 4096토큰 줄에 빈틈없이 채워 넣습니다(가장 잘 맞는 길이부터 끼워 넣는 방식). 줄의 99.7%가 채워집니다.
 - **학습률**: 사전학습 최고치의 10%에서 시작해서 0까지 직선으로 줄입니다(처음 3%는 워밍업). `--lr_frac`으로 바꿀 수 있습니다.
 - **배치**: 한 스텝에 4096토큰 16줄(65,536토큰). 1에폭이 기본이고 `--epochs 2`로 늘릴 수 있습니다.
 - 200스텝마다 저장하고, Ctrl+C로 멈췄다가 같은 명령으로 이어 갈 수 있습니다. 끝나면 질문 6개에 대한 답변을 출력합니다.
-- 대시보드로 진행을 보려면 `.\.venv\Scripts\python.exe dashboard.py --out ckpt/sft --console_log ckpt/sft/sft.log --warmup_steps 0 --warmdown_frac 1 --final_lr_frac 0`처럼 경로를 바꿔서 띄우면 됩니다.
+- 대시보드로 진행을 보려면 `.\.venv\Scripts\python.exe app/dashboard.py --out ckpt/sft --console_log ckpt/sft/sft.log --warmup_steps 0 --warmdown_frac 1 --final_lr_frac 0`처럼 경로를 바꿔서 띄우면 됩니다.
 
 **첫 SFT에서 배운 것: 미세조정이 모델을 망가뜨릴 수 있습니다.** 첫 번째 SFT(1에폭, 4593스텝)는 검증 loss가 끝까지 잘 내려갔는데도, 결과 모델이 문맥에서 단어나 숫자를 그대로 옮겨 쓰지 못했습니다. "347 + 589는?"에 "2 + 2는…"으로 답하고, 앞에 나온 여섯 자리 숫자를 다시 쓰는 테스트가 SFT 전 29/30에서 0/30이 됐습니다. 100스텝만 학습한 모델은 멀쩡했으니, 긴 학습 동안 서서히 망가진 겁니다.
 - 원인을 찾으려고 가중치를 섞어 봤습니다. SFT 모델에서 1차원 혼합 가중치(층마다 잔차·임베딩·value residual을 섞는 비율)만 SFT 전 값으로 되돌리니 복사 능력이 20/20으로 돌아왔습니다. 이 작은 값들이 학습 중에 떠내려간 게 결정적이었습니다.
@@ -492,13 +497,13 @@ powershell -ExecutionPolicy Bypass -File .inetune.ps1
 | `--epochs` | 1 | 데이터를 몇 번 볼지 |
 | `--lr_frac` | 0.1 | 최고 학습률 (사전학습 대비 비율) |
 | `--total_batch` | 65536 | 한 스텝의 토큰 수 |
-| `--init` | ckpt/base/model.pt | 시작할 모델 (`finetune.ps1`은 ckpt/long/model.pt) |
+| `--init` | ckpt/base/model.pt | 시작할 모델 (`train/finetune.ps1`은 ckpt/long/model.pt) |
 | `--out` | ckpt/sft | 저장 위치 |
 
 ### 대화하기
 
 ```powershell
-.\.venv\Scripts\python.exe chat.py
+.\.venv\Scripts\python.exe app/chat.py
 ```
 
 - 여러 턴으로 대화할 수 있습니다. `/reset`은 새 대화, `/system 짧게 답하세요`는 시스템 프롬프트 설정, `/exit`는 종료입니다.
@@ -507,16 +512,16 @@ powershell -ExecutionPolicy Bypass -File .inetune.ps1
 - 기본값은 temperature 0.6, top-p 0.9, 반복 벌점 1.1입니다. 베이스 모델보다 반복 벌점을 약하게 둔 건, 대화에서는 질문의 단어를 그대로 다시 써야 할 때가 많기 때문입니다.
 - 대시보드 아래쪽 **대화하기** 칸에서도 똑같이 쓸 수 있습니다.
 
-### 웹사이트로 대화하기 (`serve.py`, `web/`)
+### 웹사이트로 대화하기 (`app/serve.py`, `app/web/`)
 
 ```powershell
-.\.venv\Scripts\python.exe serve.py                                     # http://127.0.0.1:8000
-.\.venv\Scripts\python.exe serve.py --host 0.0.0.0 --key 비밀번호         # 같은 와이파이의 휴대폰 등에서 접속
+.\.venv\Scripts\python.exe app/serve.py                                     # http://127.0.0.1:8000
+.\.venv\Scripts\python.exe app/serve.py --host 0.0.0.0 --key 비밀번호         # 같은 와이파이의 휴대폰 등에서 접속
 ```
 
 ChatGPT 같은 대화 사이트입니다. 대화 목록(브라우저에 저장), 새 대화, 답변 실시간 표시, 중지, 다시 생성, 복사, 마크다운(코드 블록, 목록, 굵게) 표시, 계산기 결과 표시, 대화별 시스템 프롬프트와 예시 프리셋, 생성 설정, 실행 장치(자동/GPU/CPU), 밝은/어두운 테마, 휴대폰 화면을 지원합니다. 외부 라이브러리 없이 파이썬 표준 라이브러리와 HTML 파일 하나로 되어 있습니다.
 
-대시보드는 메시지마다 `chat.py`를 새로 띄워 모델을 다시 읽지만, `serve.py`는 모델을 한 번만 올려 두고 계속 씁니다. 속도를 위해 한 것:
+대시보드는 메시지마다 `app/chat.py`를 새로 띄워 모델을 다시 읽지만, `app/serve.py`는 모델을 한 번만 올려 두고 계속 씁니다. 속도를 위해 한 것:
 - **CUDA 그래프 디코딩**: 토큰 하나 만드는 계산을 한 번에 실행합니다. RTX 3070에서 초당 약 140토큰입니다.
 - **앞부분 재사용(prefix KV cache)**: 같은 대화의 다음 질문이나, 계산기 결과 뒤 이어 쓰기는 새로 붙은 토큰만 계산합니다. 1,200토큰짜리 대화의 다음 턴에서 다시 계산한 토큰은 8개뿐이었고, 첫 글자가 22ms 만에 나왔습니다.
 - **샘플링 최적화**: 어휘 전체를 정렬하지 않고 top-k 50개 안에서만 top-p를 고르고, 반복 벌점 대상 목록을 GPU에서 한 토큰씩 갱신합니다. 이걸로 샘플링할 때 속도가 110에서 132토큰/초로 올랐습니다.
@@ -543,7 +548,7 @@ ChatGPT 같은 대화 사이트입니다. 대화 목록(브라우저에 저장),
 경고가 뜨면 GPU를 쓰는 프로그램을 끄세요. 컴퓨터를 같이 써야 하는 기간이라면 `Ctrl+C`로 멈춘 뒤 아래처럼 다시 시작하세요.
 
 ```powershell
-python pretrain.py --micro_bs 1
+python train/pretrain.py --micro_bs 1
 ```
 
 VRAM을 5GB 정도만 쓰는 대신 10~15% 느려집니다. 한 스텝에 들어가는 전체 토큰 수는 그대로라서 학습 결과에는 영향이 없고, 나중에 다시 `--micro_bs 2`로 돌아가도 됩니다.
@@ -555,7 +560,7 @@ VRAM을 5GB 정도만 쓰는 대신 10~15% 느려집니다. 한 스텝에 들어
 
 ---
 
-## 자주 바꿀 만한 옵션 (`pretrain.py`)
+## 자주 바꿀 만한 옵션 (`train/pretrain.py`)
 
 | 옵션 | 기본값 | 설명 |
 |---|---|---|
@@ -574,7 +579,7 @@ VRAM을 5GB 정도만 쓰는 대신 10~15% 느려집니다. 한 스텝에 들어
 속도와 메모리만 빠르게 확인하고 싶으면 랜덤 데이터로 20스텝만 돌려 보면 됩니다.
 
 ```powershell
-python pretrain.py --synthetic --max_steps 20
+python train/pretrain.py --synthetic --max_steps 20
 ```
 
 ---
@@ -584,12 +589,12 @@ python pretrain.py --synthetic --max_steps 20
 - [x] 모델 구조, 옵티마이저 구현
 - [x] 속도 최적화 (700 → 15,600 tok/s)
 - [x] 토크나이저 학습, 데이터 90억 토큰 준비
-- [x] 10,000스텝에서 한국어 책·영어 위키 추가, 비율 조정 (`data_mix.json`)
+- [x] 10,000스텝에서 한국어 책·영어 위키 추가, 비율 조정 (`train/data_mix.json`)
 - [ ] 사전학습 (40,055스텝, 약 7.8일)
 - [x] 대화형 파인튜닝(SFT) 준비: 데이터, 학습 스크립트, 계산기 도구
-- [x] 채팅 인터페이스 (`chat.py`, 대시보드 대화하기 칸)
-- [ ] 컨텍스트 2048 → 4096 늘리기 (`finetune.ps1` 1단계)
-- [ ] SFT 학습과 평가 (`finetune.ps1` 2단계)
+- [x] 채팅 인터페이스 (`app/chat.py`, 대시보드 대화하기 칸)
+- [ ] 컨텍스트 2048 → 4096 늘리기 (`train/finetune.ps1` 1단계)
+- [ ] SFT 학습과 평가 (`train/finetune.ps1` 2단계)
 - [ ] 모르는 건 모른다고 답하게 하기: 베이스 모델이 일관되게 맞히는 질문만 정상 답변으로 학습
 - [ ] 위키백과 검색을 붙여 문서를 보고 답하게 하기 (RAG)
 

@@ -1,10 +1,10 @@
 """
 Download pretraining text, train the tokenizer, and tokenize into uint16 shards.
 
-  python prepare_data.py tokenizer          # downloads 1 parquet per source, trains tokenizer/tokenizer.json
-  python prepare_data.py tokenize           # downloads + tokenizes up to the token targets (resumable)
-  python prepare_data.py kobook             # Korean book corpus (AI Hub, data/raw/kobook) -> data/tokens_extra
-  python prepare_data.py extra              # extra English (Wikipedia, more Cosmopedia) -> data/tokens_extra
+  python prepare/prepare_data.py tokenizer          # downloads 1 parquet per source, trains tokenizer/tokenizer.json
+  python prepare/prepare_data.py tokenize           # downloads + tokenizes up to the token targets (resumable)
+  python prepare/prepare_data.py kobook             # Korean book corpus (AI Hub, data/raw/kobook) -> data/tokens_extra
+  python prepare/prepare_data.py extra              # extra English (Wikipedia, more Cosmopedia) -> data/tokens_extra
 
 Sources (default targets, ~9.0B tokens total):
   en      HuggingFaceFW/fineweb-edu    sample/10BT      3.5B  educational-quality English web
@@ -14,13 +14,18 @@ Sources (default targets, ~9.0B tokens total):
   cosmo   HuggingFaceTB/smollm-corpus  cosmopedia-v2    0.5B  synthetic textbooks (science etc.)
   arith   generated locally (gpt/arith.py)              0.2B  verified arithmetic worksheets
 
-Added at step 10k (data/tokens_extra, mixed in by pretrain.py --mix; held-out docs are heldout_*.bin so
+Added at step 10k (data/tokens_extra, mixed in by train/pretrain.py --mix; held-out docs are heldout_*.bin so
 the original val_*.bin set, and therefore the val loss curve, stays comparable):
   kobook      AI Hub 029 book corpus, non-literature (KDC != 8xx)
   kobook_lit  same corpus, literature (KDC 8xx), capped
   enwiki      wikimedia/wikipedia 20231101.en
   cosmo       more Cosmopedia-v2 files (continuing after the ones already in data/tokens)
 """
+import os as _os
+import sys as _sys
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+_sys.path.insert(0, _ROOT)  # the gpt package lives in the project root
+_os.chdir(_ROOT)  # data/, ckpt/, tokenizer/ are relative to the project root
 import argparse
 import functools
 import glob

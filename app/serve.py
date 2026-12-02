@@ -1,10 +1,10 @@
 """
 DeluGPT chat website: one process keeps the chat model on the GPU and streams replies to a web page.
 
-  .\.venv\Scripts\python.exe serve.py                          # http://127.0.0.1:8000 (this PC only)
-  .\.venv\Scripts\python.exe serve.py --host 0.0.0.0 --port 8000 --key 비밀번호   # other devices on the network
+  .\.venv\Scripts\python.exe app/serve.py                          # http://127.0.0.1:8000 (this PC only)
+  .\.venv\Scripts\python.exe app/serve.py --host 0.0.0.0 --port 8000 --key 비밀번호   # other devices on the network
 
-Unlike dashboard.py (which starts chat.py for every message), the model is loaded once and stays on the GPU:
+Unlike app/dashboard.py (which starts app/chat.py for every message), the model is loaded once and stays on the GPU:
   * CUDA-graph decoding (gpt/infer.py FastGenerator), ~150+ tokens/s on an RTX 3070;
   * prefix KV cache: the next turn of the same conversation, and the rest of a reply after a calculator
     result, only process the new tokens instead of the whole conversation again;
@@ -25,7 +25,7 @@ import time
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # project root
 os.chdir(ROOT)
 sys.path.insert(0, ROOT)
 
@@ -203,7 +203,7 @@ STATIC = {}
 
 def static(name, ctype):
     """gzip once, serve with an ETag; re-read when the file changes (handy while editing the page)."""
-    path = os.path.join(ROOT, "web", name)
+    path = os.path.join(ROOT, "app", "web", name)
     mt = os.path.getmtime(path)
     hit = STATIC.get(name)
     if not hit or hit[0] != mt:

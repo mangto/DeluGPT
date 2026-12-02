@@ -1,14 +1,19 @@
 """
-Talk to the fine-tuned chat model (made by sft.py). Replies stream token by token; arithmetic the model
+Talk to the fine-tuned chat model (made by train/sft.py). Replies stream token by token; arithmetic the model
 sends to the calculator tool is computed exactly (the calls are listed under the reply).
 
-  .\.venv\Scripts\python.exe chat.py
-  .\.venv\Scripts\python.exe chat.py --temperature 0 --device cpu
+  .\.venv\Scripts\python.exe app/chat.py
+  .\.venv\Scripts\python.exe app/chat.py --temperature 0 --device cpu
   commands inside the chat:  /reset (new conversation)  /system <text>  /exit
 
 --jsonl reads {"messages": [...]} from stdin, answers the last user message and prints JSON events
-(used by dashboard.py).
+(used by app/dashboard.py).
 """
+import os as _os
+import sys as _sys
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+_sys.path.insert(0, _ROOT)  # the gpt package lives in the project root
+_os.chdir(_ROOT)  # data/, ckpt/, tokenizer/ are relative to the project root
 import argparse
 import json
 import sys

@@ -1,12 +1,17 @@
 """
 Sample text from a trained base model. Text is printed token by token as it is generated.
 
-  python generate.py "대한민국의 역사는"
-  python generate.py "Once upon a time" --tokens 200 --temperature 0.7
-  python generate.py "347 + 589 =" --device cpu    # while training is using the GPU
+  python app/generate.py "대한민국의 역사는"
+  python app/generate.py "Once upon a time" --tokens 200 --temperature 0.7
+  python app/generate.py "347 + 589 =" --device cpu    # while training is using the GPU
 
---jsonl prints one JSON event per line instead (used by dashboard.py).
+--jsonl prints one JSON event per line instead (used by app/dashboard.py).
 """
+import os as _os
+import sys as _sys
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+_sys.path.insert(0, _ROOT)  # the gpt package lives in the project root
+_os.chdir(_ROOT)  # data/, ckpt/, tokenizer/ are relative to the project root
 import argparse
 import json
 import sys
