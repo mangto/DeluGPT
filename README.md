@@ -43,11 +43,24 @@ pip install torch --index-url https://download.pytorch.org/whl/cu128
 pip install -r requirements.txt
 ```
 
-학습된 모델(`ckpt/sft/model.pt`)이 있으면 바로 대화할 수 있습니다.
+### 모델 파일 위치
+
+모델 가중치는 용량(약 1GB) 때문에 저장소에 포함되어 있지 않습니다. [학습](#학습)을 돌리면 아래 위치에 자동으로 저장되고, 다른 곳에서 받은 파일이라면 같은 위치에 같은 이름으로 넣으면 됩니다.
+
+| 파일 | 내용 | 쓰는 곳 |
+|---|---|---|
+| `ckpt/sft/model.pt` | 대화 모델 (SFT 완료) | `app/serve.py`, `app/chat.py` |
+| `ckpt/long/model.pt` | 컨텍스트 확장까지 마친 베이스 모델 | SFT 시작점 |
+| `ckpt/base/model.pt` | 사전학습만 마친 베이스 모델 | `app/generate.py` |
+
+`latest.pt`는 이어서 학습하기 위한 파일(옵티마이저 상태 포함)이라 대화에는 필요 없습니다. 다른 위치의 파일은 `--ckpt`로 지정합니다.
+
+### 대화하기
 
 ```powershell
 python app/serve.py                    # 웹 대화: http://127.0.0.1:8000
 python app/chat.py                     # 터미널 대화
+python app/serve.py --ckpt path\to\model.pt   # 다른 위치의 모델
 ```
 
 같은 네트워크의 다른 기기에서 접속하려면 `python app/serve.py --host 0.0.0.0 --key <비밀번호>`로 실행합니다.

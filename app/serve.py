@@ -360,6 +360,9 @@ class Handler(BaseHTTPRequestHandler):
 class Server(ThreadingHTTPServer):
     daemon_threads = True
     request_queue_size = 64
+    # On Windows SO_REUSEADDR lets a second server bind a port that is already in use, and the old one
+    # keeps answering. Refuse instead, so "port in use" is reported.
+    allow_reuse_address = os.name != "nt"
 
 
 if __name__ == "__main__":
