@@ -69,6 +69,8 @@ def build_optimizers(model, muon_lr=0.02, embed_lr=0.2, head_lr=0.004, scalar_lr
                      muon_wd=0.2, adam_lr_scale=1.0):
     muon_params, gate_params, scalar_params = [], [], []
     for name, p in model.named_parameters():
+        if not p.requires_grad:  # frozen (e.g. SFT keeps the scalar mixing weights fixed)
+            continue
         if name in ("wte.weight", "lm_head.weight"):
             continue
         if p.ndim == 2 and ".gate." not in name:

@@ -33,6 +33,10 @@ class FastGenerator:
             use_cuda_graph = self.dev.type == "cuda"
         if use_cuda_graph:
             self._capture()
+        # tokens whose keys/values sit in the cache at positions 0..len-1. A new prompt that starts with
+        # them (the next chat turn, or the same reply continuing after a calculator result) only needs
+        # its new tokens prefilled.
+        self.cached = []
 
     # ------------------------------------------------------------------ model math with a KV cache
     def _attn(self, a, x, v1, cos, sin, li, pos, mask):
@@ -121,43 +125,72 @@ class FastGenerator:
                 seen_ngrams.setdefault(tuple(hist[i:i + n - 1]), set()).add(hist[i + n - 1])
         exempt = exempt if exempt is not None else set()
         with torch.autocast(self.dev.type, enabled=False):
-            idx = torch.tensor([ids], device=self.dev)
-            logits = self._step(idx, self.positions[:len(ids)])  # prefill the cache with the prompt
+            c = 0
+            for a, b in zip(ids, self.cached):
+                if a != b:
+                    break
+                c += 1
+            c = min(c, len(ids) - 1)  # always run at least the last prompt token (its logits are needed)
+            self.cached = list(ids[:c])
+            idx = torch.tensor([ids[c:]], device=self.dev)
+            logits = self._step(idx, self.positions[c:len(ids)])  # prefill only what is not cached yet
+            self.cached = list(ids)
+            self.prefilled = len(ids) - c
             p = len(ids)
+            # repetition penalty: a GPU mask of the non-exempt tokens in the last `penalty_window` tokens,
+            # updated by one token in / one token out per step (no Python lists turned into tensors)
+            pen = repetition_penalty != 1.0
+            if pen:
+                V = logits.size(-1)
+                counts = {}
+                mask = torch.zeros(V, dtype=torch.bool, device=self.dev)
+                for t in hist[-penalty_window:]:
+                    if t not in exempt:
+                        counts[t] = counts.get(t, 0) + 1
+                if counts:
+                    mask[torch.tensor(list(counts), device=self.dev)] = True
             for _ in range(max_new_tokens):
-                lg = logits.clone()
-                if repetition_penalty != 1.0:
-                    rec = [t for t in set(hist[-penalty_window:]) if t not in exempt]
-                    if rec:
-                        r = torch.tensor(rec, device=lg.device)
-                        s = lg[0, r]
-                        lg[0, r] = torch.where(s > 0, s / repetition_penalty, s * repetition_penalty)
+                lg = logits
+                if pen:
+                    lg = torch.where(mask, torch.where(lg > 0, lg / repetition_penalty, lg * repetition_penalty), lg)
                 if n > 1 and len(hist) >= n - 1:
                     banned = [t for t in seen_ngrams.get(tuple(hist[-(n - 1):]), ()) if t not in exempt]
                     if banned:
+                        lg = lg.clone()
                         lg[0, torch.tensor(banned, device=lg.device)] = -float("inf")
                 if temperature <= 0:
                     nxt = lg.argmax(-1)
                 else:
                     lg = lg / temperature
-                    if top_k:
-                        v, _ = torch.topk(lg, min(top_k, lg.size(-1)))
-                        lg = lg.masked_fill(lg < v[:, [-1]], -float("inf"))
-                    probs = F.softmax(lg, dim=-1)
+                    # top-k first (sorted), then top-p over those k only: no sort of the whole vocabulary
+                    k = min(top_k, lg.size(-1)) if top_k else lg.size(-1)
+                    v, ix = torch.topk(lg, k) if k < lg.size(-1) else torch.sort(lg, descending=True)
+                    probs = F.softmax(v, dim=-1)
                     if top_p < 1.0:
-                        sp, si = torch.sort(probs, descending=True)
-                        drop = sp.cumsum(-1) - sp > top_p  # keep the smallest set reaching top_p
-                        sp = sp.masked_fill(drop, 0.0)
-                        probs = torch.zeros_like(probs).scatter_(-1, si, sp)
-                    nxt = torch.multinomial(probs, 1).view(1)
+                        drop = probs.cumsum(-1) - probs > top_p  # keep the smallest set reaching top_p
+                        probs = probs.masked_fill(drop, 0.0)
+                    nxt = ix.gather(-1, torch.multinomial(probs, 1)).view(1)
                 t = nxt.item()
                 yield t
                 if n > 1 and len(hist) >= n - 1:
                     seen_ngrams.setdefault(tuple(hist[-(n - 1):]), set()).add(t)
                 hist.append(t)
+                if pen:
+                    if t not in exempt:
+                        counts[t] = counts.get(t, 0) + 1
+                        if counts[t] == 1:
+                            mask[t] = True
+                    if len(hist) > penalty_window:
+                        o = hist[-penalty_window - 1]
+                        if o not in exempt:
+                            counts[o] -= 1
+                            if counts[o] == 0:
+                                del counts[o]
+                                mask[o] = False
                 if t in stop_ids or p >= self.L:
                     return
                 logits = self._decode(nxt, p)
+                self.cached.append(t)
                 p += 1
 
 

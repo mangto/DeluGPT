@@ -12,6 +12,9 @@ Sources (counts are the default caps, see MIX):
   KorQuAD / SQuAD   "read this document and answer" (grounded answers for RAG); 20% get a document from
                     another article and the answer "the document does not say", to teach not making things up
   AI Hub 일반상식   Korean Wikipedia reading QA (data/raw/aihub/일반상식, downloaded by hand from aihub.or.kr)
+  AI Hub 감성대화   natively Korean multi-turn conversations: a person talks about a worry, the other side
+                    answers with empathy (data/raw/aihub/감성대화, by hand). Natural spoken Korean, to
+                    soften the translated tone of smol-koreantalk
   GSM8K (en, ko)    grade-school word problems; their <<12*2=24>> annotations become calculator tool calls
   orca-math (ko)    Korean word problems with worked solutions
   MetaMathQA        English step-by-step math solutions (smoltalk's 50k subset; GSM8K/MATH level)
@@ -56,6 +59,7 @@ DOWNLOADS = [
                                 "data/systemchats-30k/train-00000-of-00001.parquet"]),
 ]
 AIHUB_QA = "data/raw/aihub/일반상식/02_squad_질문_답변_제시문_말뭉치.zip"  # optional, downloaded by hand
+AIHUB_EMO = "data/raw/aihub/*감성대화*"  # optional: folder(s) with the 감성 대화 말뭉치 zips or json, any layout
 
 # Max conversations per source (None = all).
 MIX = {
@@ -66,6 +70,7 @@ MIX = {
     "korquad": 30_000,
     "squad": 20_000,
     "aihub_qa": 40_000,
+    "aihub_emo": 40_000,
     "gsm8k": None,
     "gsm8k_ko": None,
     "ko_math": 50_000,
@@ -168,6 +173,80 @@ def src_aihub_qa(rng, cap):
     rs = [{"title": a.get("title", ""), "context": p["context"], "question": q["question"], "answer": q["answers"][0]["text"]}
           for a in d["data"] for p in a["paragraphs"] for q in p["qas"] if q.get("answers")]
     return qa_convs(rs, True, rng, cap, no_frac=0.15)
+
+
+EMO_SYS = ["사용자의 이야기를 공감하며 들어 주는 따뜻한 대화 상대입니다. 자연스러운 존댓말로 짧게 답하세요.",
+           "당신은 고민 상담을 잘하는 AI입니다. 사용자의 감정을 먼저 알아주고, 부드럽게 질문하며 대화를 이어 가세요.",
+           "친근하고 다정한 말투로 대화하세요."]
+# replies that pretend to be a person (own family, body, past) do not fit an assistant
+EMO_HUMAN = re.compile(r"저도 (예전에|어릴|학생|그런 적|그랬|경험)|제 (아내|남편|엄마|아빠|어머니|아버지|아이|딸|아들|친구|회사)|"
+                       r"저희 (엄마|아빠|집|회사|가족)")
+
+
+def _emo_dialogs(obj):
+    """Yield the HS01/SS01/HS02/... dicts anywhere inside a parsed 감성대화 JSON."""
+    if isinstance(obj, dict):
+        if any(re.fullmatch(r"HS\d+", k) for k in obj):
+            yield obj
+        else:
+            for v in obj.values():
+                yield from _emo_dialogs(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from _emo_dialogs(v)
+
+
+def _emo_json_blobs(root):
+    """Raw JSON bytes from *.json files and from zips (also zips inside zips) under root."""
+    import io
+    import zipfile
+
+    def from_zip(zf, path):
+        for n in zf.namelist():
+            if n.lower().endswith(".json"):
+                yield path + "/" + n, zf.read(n)
+            elif n.lower().endswith(".zip"):
+                yield from from_zip(zipfile.ZipFile(io.BytesIO(zf.read(n))), path + "/" + n)
+
+    for d in sorted(glob.glob(root)):
+        for f in sorted(glob.glob(os.path.join(d, "**", "*"), recursive=True)):
+            if f.lower().endswith(".json"):
+                yield f, open(f, "rb").read()
+            elif f.lower().endswith(".zip"):
+                yield from from_zip(zipfile.ZipFile(f), f)
+
+
+def src_aihub_emo(rng, cap):
+    if not glob.glob(AIHUB_EMO):
+        print(f"  (skipping AI Hub 감성대화: {AIHUB_EMO} not found)")
+        return []
+    out, seen, dropped = [], set(), 0
+    for name, blob in _emo_json_blobs(AIHUB_EMO):
+        if "valid" in name.lower() or "검증" in name:  # keep AI Hub's validation split out of training
+            continue
+        txt = blob.decode("utf-8-sig", errors="replace")
+        for d in _emo_dialogs(json.loads(txt)):
+            msgs = []
+            for i in range(1, 10):
+                h, s = (d.get(f"HS{i:02d}") or "").strip(), (d.get(f"SS{i:02d}") or "").strip()
+                if not h or not s:
+                    break
+                msgs += [{"role": "user", "content": h}, {"role": "assistant", "content": s}]
+            if not msgs:
+                continue
+            key = msgs[0]["content"]
+            if key in seen:
+                continue
+            seen.add(key)
+            if any(EMO_HUMAN.search(m["content"]) for m in msgs if m["role"] == "assistant"):
+                dropped += 1
+                continue
+            if rng.random() < 0.5:
+                msgs.insert(0, {"role": "system", "content": rng.choice(EMO_SYS)})
+            out.append(msgs)
+    rng.shuffle(out)
+    print(f"  AI Hub 감성대화: {len(out):,} dialogues ({dropped:,} dropped as human-like)")
+    return out[:cap] if cap else out
 
 
 def qa_convs(rs, ko, rng, cap, no_frac=0.2):
@@ -413,6 +492,7 @@ def load_all(seed=1234, quick=0):
     srcs["korquad"] = src_qa("squad_kor_v1", True, rng, MIX["korquad"])
     srcs["squad"] = src_qa("squad", False, rng, MIX["squad"])
     srcs["aihub_qa"] = src_aihub_qa(rng, MIX["aihub_qa"])
+    srcs["aihub_emo"] = src_aihub_emo(rng, MIX["aihub_emo"])
     srcs["gsm8k"] = src_gsm8k()
     srcs["gsm8k_ko"] = src_gsm8k("gsm8k-ko", "data/train-*.parquet", ko=True)
     srcs["ko_math"] = src_ko_math(rng, MIX["ko_math"])

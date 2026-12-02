@@ -18,6 +18,7 @@ import time
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 
 from gpt.model import GPT, GPTConfig
 from gpt.optim import build_optimizers
@@ -34,7 +35,12 @@ p.add_argument("--muon_lr", type=float, default=0.02)
 p.add_argument("--embed_lr", type=float, default=0.2)
 p.add_argument("--head_lr", type=float, default=0.004)
 p.add_argument("--scalar_lr", type=float, default=0.01)
-p.add_argument("--muon_wd", type=float, default=0.2)
+p.add_argument("--muon_wd", type=float, default=0.0,
+               help="0 for fine-tuning: with 0.2 the matrices shrank ~20%% over one SFT epoch")
+p.add_argument("--train_scalars", type=int, default=0,
+               help="1 = also train the 1-D mixing weights (resid/x0/value-residual lambdas). Off by default: "
+                    "in the first SFT run their drift alone destroyed copying from the context")
+p.add_argument("--snapshot_every", type=int, default=1000, help="keep model_step<N>.pt copies (0 = off)")
 p.add_argument("--warmup_frac", type=float, default=0.03)
 p.add_argument("--grad_clip", type=float, default=1.0)
 p.add_argument("--eval_every", type=int, default=200)
@@ -150,6 +156,10 @@ assert ROW - 1 <= cfg.seq_len, f"SFT rows of {ROW - 1} tokens need a model train
 model = GPT(cfg).to(dev)
 model.load_state_dict(ck["model"])
 model.ce_checkpoint = True
+if not args.train_scalars:
+    for n_, p_ in model.named_parameters():
+        if p_.ndim < 2:
+            p_.requires_grad_(False)
 init_step = ck.get("step")
 del ck
 
@@ -221,6 +231,38 @@ def evaluate():
     return tot / max(1, n)
 
 
+_copy_tests = None
+
+
+@torch.no_grad()
+def copy_probe():
+    """Can the model still copy from its context? 20 six-digit codes, greedy (a healthy model gets ~20)."""
+    global _copy_tests
+    import random
+    from gpt.tokenizer import load_tokenizer
+    tk = load_tokenizer()
+    if _copy_tests is None:
+        r = random.Random(0)
+        _copy_tests = []
+        for _ in range(20):
+            num = "".join(r.choice("0123456789") for _ in range(6))
+            _copy_tests.append(([0] + tk.encode(f"My locker code is {num}. I wrote it down twice: {num}, and again:").ids, num))
+    model.eval()
+    ok = 0
+    for ids, num in _copy_tests:
+        ids = list(ids)
+        out = []
+        for _ in range(7):
+            with torch.autocast(dev, dtype=torch.bfloat16, enabled=dev == "cuda"):
+                h = model.hidden(torch.tensor([ids], device=dev))
+                t = int(F.linear(h[:, -1], model.lm_head.weight).argmax())
+            ids.append(t)
+            out.append(t)
+        ok += num in tk.decode(out)
+    model.train()
+    return ok
+
+
 def samples():
     from gpt.chat import ChatFormat, chat_stream
     from gpt.infer import FastGenerator, exempt_token_ids
@@ -252,7 +294,9 @@ model.train()
 ema = None
 if step == 0:
     vl = evaluate()
-    print(f"  ** val loss before SFT {vl:.4f}", flush=True)
+    print(f"  ** val loss before SFT {vl:.4f} | copy test {copy_probe()}/20", flush=True)
+print(f"trainable: {sum(p.numel() for p in model.parameters() if p.requires_grad):,} params "
+      f"(scalars {'trained' if args.train_scalars else 'frozen'}, muon wd {args.muon_wd})")
 print(f"starting at step {step}, {total_steps} steps to run")
 try:
     while step < total_steps:
@@ -293,11 +337,16 @@ try:
         rec = {"step": step, "loss": lv, "lr_mult": lm, "tok_s": tps, "time": time.time()}
         if step % args.eval_every == 0 or step == total_steps:
             rec["val_loss"] = evaluate()
-            print(f"  ** val loss {rec['val_loss']:.4f}", flush=True)
+            rec["copy"] = copy_probe()
+            print(f"  ** val loss {rec['val_loss']:.4f} | copy test {rec['copy']}/20"
+                  f"{'' if rec['copy'] >= 16 else '  <-- WARNING: the model is losing the ability to copy'}", flush=True)
         log_f.write(json.dumps(rec) + "\n")
         log_f.flush()
         if step % args.save_every == 0 or step == total_steps:
             save(step)
+        if args.snapshot_every and step % args.snapshot_every == 0:
+            torch.save({"model": model.state_dict(), "config": cfg.to_dict(), "step": step, "chat": True},
+                       os.path.join(args.out, f"model_step{step}.pt"))
     print("done. samples (greedy):", flush=True)
     samples()
     print(f"chat model: {args.out}/model.pt  ->  .\\.venv\\Scripts\\python.exe chat.py", flush=True)
